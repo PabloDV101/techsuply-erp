@@ -1,5 +1,6 @@
 @startuml TSS_Secuencia_Pago_Proveedor
 !include ../_estilo.iuml
+skinparam maxMessageSize 150
 title Pago a proveedor y aplicación a cuentas por pagar
 hide footbox
 actor "Usuario autorizado" as Actor

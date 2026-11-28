@@ -1,5 +1,6 @@
 @startuml TSS_Secuencia_Ciclo_Vida_Asiento
 !include ../_estilo.iuml
+skinparam maxMessageSize 150
 title Contabilización manual, cancelación y contraasiento con auditoría
 hide footbox
 

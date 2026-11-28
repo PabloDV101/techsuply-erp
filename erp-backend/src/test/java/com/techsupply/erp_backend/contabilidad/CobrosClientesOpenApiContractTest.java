@@ -19,7 +19,7 @@ class CobrosClientesOpenApiContractTest {
     @SuppressWarnings("unchecked") private static Map<String,Object> map(Object o){return (Map<String,Object>)o;}
     @Test void apiPermisosYContratoEstanAlineados() throws Exception {
         var options=new LoaderOptions(); options.setAllowDuplicateKeys(false);
-        Path path=Path.of(System.getProperty("basedir","."),"..","docs","api","openapi-sprint-4-contabilidad.yaml");
+        Path path=Path.of(System.getProperty("basedir","."),"..","docs","api","openapi-contabilidad.yaml");
         Map<String,Object> doc;
         try(var in=Files.newInputStream(path)){doc=new Yaml(new SafeConstructor(options)).load(in);}
         var paths=map(doc.get("paths"));

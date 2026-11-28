@@ -30,7 +30,7 @@ Vendedor -- Devolucion
 Almacen -- Despachos
 Almacen -- Devolucion
 Contador -- Factura
-note bottom of Pedidos
+note right of Pedidos
   Un pedido se origina en una cotización aceptada.
   Su confirmación y cancelación se detallan en la vista de validación.
 end note

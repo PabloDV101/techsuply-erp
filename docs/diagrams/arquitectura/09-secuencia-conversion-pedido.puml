@@ -1,5 +1,6 @@
 @startuml TSS_Secuencia_Conversion_Pedido
 !include ../_estilo.iuml
+skinparam maxMessageSize 150
 title Conversión de cotización en pedido
 hide footbox
 actor "Responsable de ventas" as Usuario

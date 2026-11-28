@@ -1,5 +1,6 @@
 @startuml TSS_Secuencia_Registro_Despacho
 !include ../_estilo.iuml
+skinparam maxMessageSize 150
 title Registro de despacho a partir de un pedido reservado
 hide footbox
 actor "Responsable de almacén" as Usuario

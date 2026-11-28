@@ -22,7 +22,7 @@ class DespachoOpenApiContractTest {
     private static Set<String> fields(Class<?> type) { return Arrays.stream(type.getRecordComponents()).map(RecordComponent::getName).collect(Collectors.toSet()); }
     @Test void rutasDtoYEstadosCoinciden() throws Exception {
         LoaderOptions options = new LoaderOptions(); options.setAllowDuplicateKeys(false); options.setMaxAliasesForCollections(300);
-        Path file = Path.of(System.getProperty("basedir", "."), "..", "docs", "api", "openapi-sprint-3-ventas.yaml");
+        Path file = Path.of(System.getProperty("basedir", "."), "..", "docs", "api", "openapi-ventas.yaml");
         Map<String,Object> root;
         try (var stream = Files.newInputStream(file)) { root = new Yaml(new SafeConstructor(options)).load(stream); }
         Map<String,Object> paths = map(root.get("paths"));

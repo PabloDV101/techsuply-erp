@@ -26,7 +26,7 @@ class IntegracionInventarioOpenApiContractTest {
 
     @Test void rutasPermisosYEsquemasCoincidenConOpenApi() throws Exception {
         var options = new LoaderOptions(); options.setAllowDuplicateKeys(false); options.setMaxAliasesForCollections(300);
-        Path path = Path.of(System.getProperty("basedir", "."), "..", "docs", "api", "openapi-sprint-4-contabilidad.yaml");
+        Path path = Path.of(System.getProperty("basedir", "."), "..", "docs", "api", "openapi-contabilidad.yaml");
         Map<String,Object> document;
         try (var stream = Files.newInputStream(path)) { document = new Yaml(new SafeConstructor(options)).load(stream); }
         var paths = map(document.get("paths"));

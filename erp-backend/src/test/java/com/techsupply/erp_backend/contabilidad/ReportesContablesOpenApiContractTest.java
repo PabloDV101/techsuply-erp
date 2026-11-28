@@ -28,7 +28,7 @@ class ReportesContablesOpenApiContractTest {
         var options = new LoaderOptions(); options.setAllowDuplicateKeys(false); options.setMaxAliasesForCollections(300);
         Path base = Path.of(System.getProperty("basedir", "."), "..", "docs", "api");
         Map<String,Object> accounting;
-        try (var stream = Files.newInputStream(base.resolve("openapi-sprint-4-contabilidad.yaml"))) {
+        try (var stream = Files.newInputStream(base.resolve("openapi-contabilidad.yaml"))) {
             accounting = new Yaml(new SafeConstructor(options)).load(stream);
         }
         var accountingPaths = map(accounting.get("paths"));

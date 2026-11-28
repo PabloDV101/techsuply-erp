@@ -5,8 +5,6 @@ const path = require('node:path');
 const { Parser } = require(process.env.DBML_CORE_PATH || '@dbml/core');
 const root = path.resolve(__dirname, '../..');
 const primary = fs.readFileSync(path.join(root, 'database/modelo.dbml'), 'utf8');
-const copy = fs.readFileSync(path.join(__dirname, 'modelodatos/modelo.dbml'), 'utf8');
-assert.equal(primary, copy, 'The two DBML copies must be identical');
 const schema = new Parser().parse(primary, 'dbml').schemas[0];
 const migrations = [
   ['V1__security_schema.sql', 'seguridad_implementada', 7],

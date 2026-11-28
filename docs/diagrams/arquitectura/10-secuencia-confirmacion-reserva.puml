@@ -1,5 +1,6 @@
 @startuml TSS_Secuencia_Confirmacion_Reserva
 !include ../_estilo.iuml
+skinparam maxMessageSize 150
 title Confirmación de pedido y reserva de inventario
 hide footbox
 actor "Responsable de ventas" as Usuario

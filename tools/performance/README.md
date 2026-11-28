@@ -22,4 +22,4 @@ Las latencias incluyen red local, colas y lectura/validación del cuerpo; el p95
 
 `verificar_evidencia.py` recalcula estados, p50/p95/p99, máximos y conteos bajo el umbral desde las muestras. Este control detecta agregados incoherentes; no acredita que el escenario sea representativo.
 
-Los resultados documentados para este sprint están en [la evidencia del sprint 7](../../docs/fase-3/SPRINT_7_INTEGRACION_TESTING_POR_PARTES.md). Los objetivos del SRS requieren dataset y ambiente representativos acordados: no se puede extrapolar automáticamente desde una sola máquina compartida y una base sintética.
+Los objetivos del SRS requieren dataset y ambiente representativos acordados: no se puede extrapolar automáticamente desde una sola máquina compartida y una base sintética.

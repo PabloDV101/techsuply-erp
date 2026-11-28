@@ -36,7 +36,7 @@
  BackupJob -- BackupStorage : copia cifrada
  AppHost -- SMTP : SMTP/TLS opcional
 
-note right of API
+note left of API
   El servidor valida reglas y permisos en cada operación.
 end note
 
@@ -44,7 +44,7 @@ end note
    Sirve el artefacto SPA y actúa como proxy inverso.
  end note
 
- note right of DB
+ note bottom of DB
    No exponer PostgreSQL a Internet.
    Mantener volumen persistente, limitar
    credenciales y verificar restauraciones.

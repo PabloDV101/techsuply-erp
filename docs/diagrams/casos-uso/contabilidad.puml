@@ -15,6 +15,10 @@ rectangle "ERP - Contabilidad y Finanzas" {
   usecase "Contabilizar asiento" as Asiento
   usecase "Validar partida doble" as Validar
   usecase "Consultar mayor general" as Mayor
+note right of Mayor
+  Mayor y balance consultan partidas contabilizadas.
+  Consultar nunca incluye registrar un asiento nuevo.
+end note
   usecase "Generar balance de prueba" as Balance
   usecase "Registrar cuentas por pagar" as CuentasPagar
   usecase "Registrar cuentas por cobrar" as CuentasCobrar
@@ -51,8 +55,4 @@ Asiento ..> Validar : <<include>>
 Conciliar ..> Documentos : <<include>>
 Trazabilidad ..> Documentos : <<include>>
 
-note bottom of Mayor
-  Mayor y balance consultan partidas contabilizadas.
-  Consultar nunca incluye registrar un asiento nuevo.
-end note
 @enduml

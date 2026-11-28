@@ -1,5 +1,6 @@
 @startuml TSS_Secuencia_Cancelacion_Ventas
 !include ../_estilo.iuml
+skinparam maxMessageSize 150
 title Cancelación de pedido y liberación de reserva
 hide footbox
 actor "Responsable de ventas" as Usuario

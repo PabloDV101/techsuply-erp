@@ -7,10 +7,7 @@ info:
     con CONTABILIDAD_REPORTES_LEER, incluido el resumen de resultado; facturación
     de proveedores y ventas y resumen de alertas globales tienen consultas propias.
     Dashboard y análisis operativos están implementados con exportación CSV/PDF/XLSX auditada.
-    Costos de personal queda fuera del sprint por decisión del usuario; consulte
-    docs/fase-3/SPRINT_5_DISENO_REPORTERIA.md para definiciones y límites.
-    Las fórmulas, permisos y límites implementados se documentan en
-    docs/fase-3/SPRINT_5_DISENO_REPORTERIA.md.
+    Los costos de personal requieren nómina operativa, aún no disponible. Fórmulas y límites vigentes se describen en docs/SRS_TechSupply_Solutions.md.
 servers:
   - url: /api/v1
 security:

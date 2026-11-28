@@ -1,17 +1,13 @@
 /**
- * Rutas base del backend y permisos que se usan para presentar la navegación.
- * La existencia de una ruta no implica que una pantalla esté integrada: cada
- * módulo se habilita después de conciliar también sus métodos y DTO con OpenAPI.
+ * Rutas activas del backend y permisos usados para presentar navegación.
+ * Las rutas de navegación React se definen por separado en el router.
  */
 export const API = '/api/v1'
 
 export const PATHS = {
   login: `${API}/auth/login`,
-  register: `${API}/auth/register`,
   logout: `${API}/auth/logout`,
   me: `${API}/auth/me`,
-  changePassword: `${API}/auth/password`,
-  localAccountRecovery: `${API}/auth/local-recovery`,
   departamentos: `${API}/departments`,
   proveedores: `${API}/suppliers`,
   almacenes: `${API}/warehouses`,
@@ -41,8 +37,6 @@ export const PATHS = {
   pedidos: `${API}/sales/orders`,
   despachos: `${API}/sales/dispatches`,
   facturas: `${API}/sales/invoices`,
-  // Conservado para el módulo de crédito aún no integrado con el flujo activo de Ventas.
-  credito: `${API}/credito`,
   cuentasContables: `${API}/accounting/accounts`,
   periodosContables: `${API}/accounting/periods`,
   asientosContables: `${API}/accounting/entries`,

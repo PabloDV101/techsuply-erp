@@ -1,5 +1,6 @@
 @startuml TSS_Secuencia_Integracion_Inventario
 !include ../_estilo.iuml
+skinparam maxMessageSize 150
 title Contabilización transaccional de Compras e Inventario
 hide footbox
 

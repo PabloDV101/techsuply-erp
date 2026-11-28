@@ -254,6 +254,14 @@ end note
   REVERSA
 }
 
+ ' Restricciones de composición sin semántica de dominio.
+ Usuario -[hidden]up- RequisicionCompra
+ Proveedor -[hidden]up- OrdenCompra
+ Producto -[hidden]up- DetalleOrdenCompra
+ Almacen -[hidden]up- RecepcionCompra
+ DetallePedido -[hidden]up- MovimientoInventario
+ DetalleDespacho -[hidden]up- MovimientoInventario
+ DetalleDevolucionCliente -[hidden]up- MovimientoInventario
  RequisicionCompra "1" *-- "1..*" DetalleRequisicion
  DetalleRequisicion "0..*" --> "1" Producto
  RequisicionCompra "0..*" --> "1" Usuario : solicitante

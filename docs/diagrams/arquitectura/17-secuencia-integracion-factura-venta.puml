@@ -1,5 +1,6 @@
 @startuml TSS_Secuencia_Integracion_Factura_Venta
 !include ../_estilo.iuml
+skinparam maxMessageSize 150
 title Emisión durable y reintento explícito de contabilización
 hide footbox
 

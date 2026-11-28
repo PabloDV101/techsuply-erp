@@ -22,7 +22,7 @@ class AsientoContableOpenApiContractTest {
 
     @Test void rutasParametrosYEsquemasCoincidenConApiImplementada() throws Exception {
         var options = new LoaderOptions(); options.setAllowDuplicateKeys(false); options.setMaxAliasesForCollections(300);
-        var file = Path.of(System.getProperty("basedir", "."), "..", "docs", "api", "openapi-sprint-4-contabilidad.yaml");
+        var file = Path.of(System.getProperty("basedir", "."), "..", "docs", "api", "openapi-contabilidad.yaml");
         Map<String,Object> root;
         try (var stream = Files.newInputStream(file)) { root = new Yaml(new SafeConstructor(options)).load(stream); }
         var paths = map(root.get("paths")); var components = map(root.get("components")); var schemas = map(components.get("schemas"));

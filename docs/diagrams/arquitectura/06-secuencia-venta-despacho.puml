@@ -1,5 +1,6 @@
 @startuml TSS_Secuencia_Despacho
 !include ../_estilo.iuml
+skinparam maxMessageSize 150
  title Confirmacion transaccional de despacho de venta
  hide footbox
 

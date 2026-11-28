@@ -1,5 +1,6 @@
 @startuml ERP_04_Contabilidad
 !include ../_estilo.iuml
+!pragma layout smetana
  title TechSupply Solutions - Vista logica: Contabilidad y finanzas\nAPI manual, auxiliares, integraciones y estados financieros parciales
  hide circle
 

@@ -16,9 +16,18 @@ rectangle "ERP - Gestión de Compras" {
   usecase "Generar orden de compra" as Orden
   usecase "Consultar estado de orden" as EstadoOrden
   usecase "Registrar recepción de mercancía" as Recepcion
+note right of Recepcion
+  La verificación de mercancía es obligatoria.
+  La discrepancia amplía la recepción solo si se detectan diferencias.
+  El aviso contable se modela como integración interna.
+end note
   usecase "Verificar mercancía recibida" as Verificar
   usecase "Registrar discrepancias" as Discrepancias
   usecase "Registrar devolución a proveedor" as Devolucion
+note right of Devolucion
+  Precondición: recepción confirmada y cantidades aceptadas no devueltas.
+  Devolver es otro caso de uso, no una extensión temporal de registrar recepción.
+end note
 }
 
 Comprador -- Necesidad
@@ -38,13 +47,4 @@ Orden ..> Comparar : <<include>>
 Recepcion ..> Verificar : <<include>>
 Discrepancias ..> Recepcion : <<extend>> [si hay diferencias]
 
-note bottom of Devolucion
-  Precondición: recepción confirmada y cantidades aceptadas no devueltas.
-  Devolver es otro caso de uso, no una extensión temporal de registrar recepción.
-end note
-note bottom of Recepcion
-  La verificación de mercancía es obligatoria.
-  La discrepancia amplía la recepción solo si se detectan diferencias.
-  El aviso contable se modela como integración interna.
-end note
 @enduml

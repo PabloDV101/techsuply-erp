@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import {
-  Alert, AppBar, Avatar, Box, Divider, Drawer, IconButton, List, ListItemButton, ListItemIcon, ListItemText, ListSubheader,
+  AppBar, Avatar, Box, Divider, Drawer, IconButton, List, ListItemButton, ListItemIcon, ListItemText, ListSubheader,
   Menu, MenuItem, Toolbar, Typography, useMediaQuery, useTheme,
 } from '@mui/material'
 import MenuIcon from '@mui/icons-material/Menu'
@@ -107,8 +107,6 @@ export default function AppLayout() {
   const [signingOut, setSigningOut] = useState(false)
   const { user, logout, can } = useAuth()
   const { pathname } = useLocation()
-  const integratedPaths = ['/proveedores', '/productos', '/categorias', '/departamentos', '/almacenes', '/ventas/clientes', '/ordenes-compra', '/recepciones', '/seguridad', '/auditoria', '/notificaciones']
-  const showIntegrationNotice = pathname !== '/' && !integratedPaths.some((path) => pathname.startsWith(path))
 
   const nav = (
     <Box sx={{ width: WIDTH, pb: 2 }}>
@@ -167,9 +165,6 @@ export default function AppLayout() {
       </Drawer>
       <Box component="main" sx={{ flexGrow: 1, minWidth: 0, p: { xs: 2, md: 3 } }}>
         <Toolbar />
-        {showIntegrationNotice && <Alert severity="info" sx={{ mb: 2 }}>
-          Esta sección está en proceso de integración con el servidor.
-        </Alert>}
         <Outlet />
       </Box>
     </Box>

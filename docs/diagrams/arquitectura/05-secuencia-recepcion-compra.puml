@@ -1,5 +1,6 @@
 @startuml TSS_Secuencia_Recepcion
 !include ../_estilo.iuml
+skinparam maxMessageSize 150
  title Confirmacion transaccional de recepcion
  hide footbox
 

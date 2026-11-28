@@ -1,7 +1,7 @@
 @startuml TSS_Paquetes_Java
 !include ../_estilo.iuml
 title TechSupply Solutions — Dependencias entre paquetes
-left to right direction
+top to bottom direction
 package "com.techsupply.erp_backend" {
   package "common.api" as Common
   package "security" as Security

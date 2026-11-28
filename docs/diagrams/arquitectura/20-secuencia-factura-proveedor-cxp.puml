@@ -1,5 +1,6 @@
 @startuml TSS_Secuencia_Factura_Proveedor_CxP
 !include ../_estilo.iuml
+skinparam maxMessageSize 150
 title Factura de proveedor, conciliación y cuenta por pagar
 hide footbox
 

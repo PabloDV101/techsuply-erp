@@ -1,7 +1,10 @@
 @startuml ERP_03b_Devoluciones_Cliente
 !include ../_estilo.iuml
+skinparam linetype ortho
+skinparam nodesep 90
+skinparam ranksep 80
 title TechSupply Solutions — Devoluciones de clientes
-left to right direction
+top to bottom direction
 hide circle
 package "Ventas" {
   class DevolucionCliente {

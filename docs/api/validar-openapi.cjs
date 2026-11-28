@@ -8,10 +8,10 @@ const parser = require(process.env.SWAGGER_PARSER_PATH || '@apidevtools/swagger-
   if (files.length === 0) throw new Error('No OpenAPI documents found');
   for (const file of files) {
     const api = await parser.validate(path.join(__dirname, file));
-    if (file === 'openapi-sprint-1-maestros-compras.yaml') {
-      if (api['x-implementation-status'] !== 'implemented') throw new Error('Sprint contract is not marked implemented');
+    if (file === 'openapi-maestros-compras.yaml') {
+      if (api['x-implementation-status'] !== 'implemented') throw new Error('Master and purchasing contract is not marked implemented');
       for (const [route, item] of Object.entries(api.paths)) {
-        if (item['x-implementation-status'] !== 'implemented') throw new Error(`Unimplemented sprint route: ${route}`);
+        if (item['x-implementation-status'] !== 'implemented') throw new Error(`Unimplemented route: ${route}`);
       }
     }
     console.log(`${file}: OK (${Object.keys(api.paths).length} paths)`);

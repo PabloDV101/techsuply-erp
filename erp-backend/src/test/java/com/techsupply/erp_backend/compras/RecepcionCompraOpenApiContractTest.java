@@ -22,7 +22,7 @@ class RecepcionCompraOpenApiContractTest {
     @Test void routesParametersAndDtosMatchContract() throws Exception {
         LoaderOptions options = new LoaderOptions(); options.setAllowDuplicateKeys(false);
         Map<String,Object> root;
-        try (var in = Files.newInputStream(Path.of(System.getProperty("basedir", "."), "..", "docs", "api", "openapi-sprint-1-maestros-compras.yaml"))) { root = new Yaml(new SafeConstructor(options)).load(in); }
+        try (var in = Files.newInputStream(Path.of(System.getProperty("basedir", "."), "..", "docs", "api", "openapi-maestros-compras.yaml"))) { root = new Yaml(new SafeConstructor(options)).load(in); }
         var paths = map(root.get("paths"));
         Set<String> actual = Arrays.stream(RecepcionCompraController.class.getDeclaredMethods()).map(m -> AnnotatedElementUtils.findMergedAnnotation(m, RequestMapping.class))
             .filter(Objects::nonNull).map(r -> r.method()[0].name().toLowerCase(Locale.ROOT) + " /purchase-receipts" + (r.value().length == 0 ? "" : r.value()[0])).collect(Collectors.toSet());

@@ -21,7 +21,7 @@ class AjusteOpenApiContractTest {
     @SuppressWarnings("unchecked") private static Map<String,Object> map(Object value) { return (Map<String,Object>) value; }
     @Test void adjustmentSchemasAndImplementedRoutesMatch() throws Exception {
         LoaderOptions options=new LoaderOptions(); options.setAllowDuplicateKeys(false); Map<String,Object> root;
-        try(var stream=Files.newInputStream(Path.of(System.getProperty("basedir", "."),"..","docs","api","openapi-sprint-2-inventario.yaml"))) {
+        try(var stream=Files.newInputStream(Path.of(System.getProperty("basedir", "."),"..","docs","api","openapi-inventario.yaml"))) {
             root=new Yaml(new SafeConstructor(options)).load(stream);
         }
         assertThat(root.get("x-implementation-status")).isEqualTo("implemented");

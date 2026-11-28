@@ -1,5 +1,6 @@
 @startuml TSS_Secuencia_Estados_Financieros
 !include ../_estilo.iuml
+skinparam maxMessageSize 150
 title Estados financieros y flujo de efectivo
 hide footbox
 actor "Usuario autorizado" as Usuario

@@ -13,11 +13,19 @@ rectangle "ERP - Seguridad" {
   usecase "Validar credenciales" as Credenciales
   usecase "Consultar perfil propio" as Perfil
   usecase "Gestionar usuarios" as GestionUsuarios
+note right of GestionUsuarios
+  Los administradores solo pueden delegar permisos
+  que poseen y sus acciones quedan auditadas.
+end note
   usecase "Activar y desactivar cuentas" as EstadoCuenta
   usecase "Crear y consultar permisos" as CatalogoPermisos
   usecase "Gestionar roles" as Roles
   usecase "Asignar permisos por módulo" as AsignarPermisos
   usecase "Consultar registros de auditoría" as ConsultarAuditoria
+note right of ConsultarAuditoria
+  La consulta requiere autorización y protege
+  los datos sensibles del registro.
+end note
 }
 
 
@@ -36,14 +44,5 @@ Auditor -- ConsultarAuditoria
 
 Login ..> Credenciales : <<include>>
 
-note bottom of GestionUsuarios
-  Los administradores solo pueden delegar permisos
-  que poseen y sus acciones quedan auditadas.
-end note
-
-note bottom of ConsultarAuditoria
-  La consulta requiere autorización y protege
-  los datos sensibles del registro.
-end note
 
 @enduml

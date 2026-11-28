@@ -6,60 +6,60 @@ title ERP TechSupply Solutions - Registro financiero y contable\nFactura de prov
 start
 :Solicitar operacion contable o reporte financiero;
 |Sistema ERP|
-if (¿Tipo solicitado?) then (Estados financieros)
+if (¿Tipo solicitado?) then ([Estados financieros])
   :Validar permiso CONTABILIDAD_REPORTES_LEER;
   :Consultar asientos contabilizados y reversados;
   :Calcular resultados y balance a fecha;
   :Evaluar clasificaciones de flujo V24;
-  if (¿Cobertura y conciliacion completas?) then (Si)
+  if (¿Cobertura y conciliacion completas?) then ([Si])
     :Devolver flujo indirecto y efectivo conciliado;
-  else (No)
+  else ([No])
     :Devolver NO_DISPONIBLE con motivo;
   endif
   stop
-elseif (Clasificar flujo) then (Clasificar)
+elseif (Clasificar flujo) then ([Clasificar])
   :Validar permiso CONTABILIDAD_FLUJO_CLASIFICAR;
   :Guardar clasificacion versionada de cuenta o partida;
   :Anular con actor y motivo para sustituir;
   stop
-elseif (Factura de venta) then (Factura de venta)
+elseif (Factura de venta) then ([Factura de venta])
   :Validar factura comercial;
   :Persistir outbox PENDIENTE con la emision;
   :Conservar factura para reintento explicito;
   stop
-elseif (Reintento de factura) then (Reintento)
+elseif (Reintento de factura) then ([Reintento])
   :Validar outbox pendiente y fecha abierta;
   :Preparar cuenta por cobrar;
   :Preparar asiento de venta;
-elseif (Factura proveedor) then (Factura proveedor)
+elseif (Factura proveedor) then ([Factura proveedor])
   :Conciliar factura registrada con orden recibida,\nrecepciones confirmadas y costo de kardex;
-  if (¿Documentos conciliados?) then (Si)
+  if (¿Documentos conciliados?) then ([Si])
     :Liberar Mercancia recibida no facturada;\nreconocer IVA acreditable y CxP;
-  else (No)
+  else ([No])
     :Conservar factura registrada para correccion;
     stop
   endif
-elseif (Nomina aprobada) then (Nomina aprobada)
+elseif (Nomina aprobada) then ([Nomina aprobada])
   :Fuente futura sin contabilizacion operativa;
   stop
-elseif (Cobro de cliente) then (Cobro de cliente)
+elseif (Cobro de cliente) then ([Cobro de cliente])
   :Validar pago confirmado y saldo por cobrar;
   :Preparar aplicacion de cobro;
   :Preparar asiento de cobro;
-elseif (Pago a proveedor) then (Pago a proveedor)
+elseif (Pago a proveedor) then ([Pago a proveedor])
   :Validar pago registrado, proveedor y saldos;
   :Aplicar el total del pago a una o varias CxP;
   :Preparar debe CxP original / haber fondos;
-elseif (Recepcion aceptada) then (Recepcion)
+elseif (Recepcion aceptada) then ([Recepcion])
   :Valuar entradas con costo persistido;
   :Debe Inventario / haber Mercancia recibida no facturada;
-elseif (Despacho confirmado) then (Despacho)
+elseif (Despacho confirmado) then ([Despacho])
   :Tomar costo persistido del kardex;
   :Debe Costo de ventas / haber Inventario;
-elseif (Ajuste aplicado) then (Ajuste)
+elseif (Ajuste aplicado) then ([Ajuste])
   :Usar costo persistido y clasificar sentido;
   :Debe/Haber Inventario contra ganancia o perdida;
-else (Asiento manual autorizado)
+else ([Asiento manual autorizado])
   |Contador|
   :Capturar cuentas e importes;
   |Sistema ERP|
@@ -71,7 +71,7 @@ endif
 :Validar periodo contable abierto;
 :Verificar duplicidad de fuente (origen e idempotencia);
 :Calcular debe y haber;
-if (¿Asiento equilibrado y sin duplicado?) then (Si)
+if (¿Asiento equilibrado y sin duplicado?) then ([Si])
   :Iniciar transaccion;
   :Guardar el efecto auxiliar u operativo correspondiente;
   :Contabilizar asiento;
@@ -79,7 +79,7 @@ if (¿Asiento equilibrado y sin duplicado?) then (Si)
   :Registrar auditoria;
   :Confirmar transaccion;
   stop
-else (No)
+else ([No])
   :Revertir la transaccion afectada;
   :Conservar documento para reintento cuando aplique;
   :Informar error al usuario;

@@ -1,7 +1,7 @@
 @startuml TechSupply_Module_Package_Template
 !include ../_estilo.iuml
  title TechSupply Solutions - Plantilla interna de un módulo
- left to right direction
+ top to bottom direction
 
  package "modules.compras" as Module {
    package "api" as API {

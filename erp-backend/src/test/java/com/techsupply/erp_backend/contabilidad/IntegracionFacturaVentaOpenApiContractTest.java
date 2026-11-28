@@ -25,7 +25,7 @@ class IntegracionFacturaVentaOpenApiContractTest {
 
     @Test void rutasPermisosYDtosCoincidenConOpenApi() throws Exception {
         var options = new LoaderOptions(); options.setAllowDuplicateKeys(false); options.setMaxAliasesForCollections(300);
-        Path contract = Path.of(System.getProperty("basedir", "."), "..", "docs", "api", "openapi-sprint-4-contabilidad.yaml");
+        Path contract = Path.of(System.getProperty("basedir", "."), "..", "docs", "api", "openapi-contabilidad.yaml");
         Map<String,Object> document;
         try (var stream = Files.newInputStream(contract)) { document = new Yaml(new SafeConstructor(options)).load(stream); }
         var paths = map(document.get("paths"));

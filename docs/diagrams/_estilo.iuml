@@ -4,7 +4,7 @@
 skinparam backgroundColor #FFFFFF
 skinparam defaultFontName DejaVu Sans
 skinparam defaultFontSize 12
-skinparam defaultFontColor #243447
+skinparam defaultFontColor #172B4D
 skinparam shadowing false
 skinparam roundcorner 8
 skinparam dpi 120
@@ -14,8 +14,9 @@ skinparam ranksep 55
 skinparam packageStyle rectangle
 skinparam componentStyle uml2
 skinparam classAttributeIconSize 0
-skinparam ArrowColor #46637F
-skinparam ArrowFontColor #344B62
+skinparam ArrowColor #405976
+skinparam ArrowFontColor #253E5C
+skinparam ArrowThickness 1.3
 skinparam ArrowFontSize 11
 skinparam TitleFontColor #163A5F
 skinparam TitleFontSize 19
@@ -24,17 +25,17 @@ skinparam CaptionFontColor #52687C
 skinparam CaptionFontSize 11
 skinparam FooterFontColor #64748B
 skinparam FooterFontSize 10
-skinparam NoteBackgroundColor #FFF8E8
-skinparam NoteBorderColor #D9B567
-skinparam NoteFontColor #493E2B
+skinparam NoteBackgroundColor #FFF6DF
+skinparam NoteBorderColor #B58A43
+skinparam NoteFontColor #513C1B
 skinparam NoteFontSize 11
 skinparam PackageBackgroundColor #F7F9FC
 skinparam PackageBorderColor #9DAEBF
 skinparam PackageFontColor #163A5F
 skinparam PackageFontStyle bold
-skinparam ClassBackgroundColor #F3F8FD
-skinparam ClassBorderColor #6F8499
-skinparam ClassHeaderBackgroundColor #E7EDF4
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassBorderColor #405976
+skinparam ClassHeaderBackgroundColor #E4EDF7
 skinparam ClassFontStyle bold
 skinparam ComponentBackgroundColor #EEF5FB
 skinparam ComponentBorderColor #6F8499

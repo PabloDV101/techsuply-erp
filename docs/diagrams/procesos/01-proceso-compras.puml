@@ -10,18 +10,18 @@ start
 
 |Responsable de compras|
 :Revisar requisicion;
-while (¿Requiere correccion?) is (Si)
+while (¿Requiere correccion?) is ([Si])
   :Solicitar o registrar correcciones;
   |Sistema ERP|
   :Actualizar requisicion;
   |Responsable de compras|
   :Revisar requisicion corregida;
-endwhile (No)
+endwhile ([No])
 :Enviar requisicion a aprobacion;
 
 |Aprobador autorizado|
 :Evaluar necesidad y presupuesto;
-if (¿Aprueba requisicion?) then (Si)
+if (¿Aprueba requisicion?) then ([Si])
   |Sistema ERP|
   :Cambiar estado a APROBADA;
   |Responsable de compras|
@@ -33,14 +33,14 @@ if (¿Aprueba requisicion?) then (Si)
   :Marcar orden PENDIENTE_APROBACION;
   |Aprobador autorizado|
   :Revisar orden y monto;
-  if (¿Aprueba orden de compra?) then (Si)
+  if (¿Aprueba orden de compra?) then ([Si])
     |Sistema ERP|
     :Marcar orden APROBADA;
     |Responsable de compras|
     :Enviar orden al proveedor;
     |Sistema ERP|
     :Marcar orden ENVIADA;
-  else (No)
+  else ([No])
     |Sistema ERP|
     :Registrar rechazo de la orden;
     :Marcar orden CANCELADA;
@@ -56,19 +56,19 @@ if (¿Aprueba requisicion?) then (Si)
   |Sistema ERP|
   :Crear recepcion PENDIENTE con clave de idempotencia;
   :Validar cantidades contra saldo pendiente;
-  if (¿Recepcion valida?) then (Si)
+  if (¿Recepcion valida?) then ([Si])
     :Iniciar transaccion;
     :Confirmar recepcion;
     :Actualizar existencia por cantidad aceptada;
     :Registrar movimiento de entrada;
     :Calcular pendiente con unidades aceptadas;
     :Registrar auditoria;
-    if (¿Orden totalmente recibida?) then (Si)
+    if (¿Orden totalmente recibida?) then ([Si])
       :Marcar orden como RECIBIDA;
-    else (No)
-      if (¿Hay unidades aceptadas acumuladas?) then (Si)
+    else ([No])
+      if (¿Hay unidades aceptadas acumuladas?) then ([Si])
         :Marcar orden como PARCIALMENTE_RECIBIDA;
-      else (No)
+      else ([No])
         :Mantener orden ENVIADA;
       endif
     endif
@@ -77,21 +77,21 @@ if (¿Aprueba requisicion?) then (Si)
     :Registrar factura del proveedor;
     |Sistema ERP|
     :Conciliar factura con orden y recepciones;
-    if (¿Importes y cantidades conciliados?) then (Si)
+    if (¿Importes y cantidades conciliados?) then ([Si])
       :Marcar factura como validada;
       :Enviar referencia al modulo contable;
-    else (No)
+    else ([No])
       :Dejar factura pendiente de revision;
       :Registrar discrepancia;
     endif
     :Registrar evento de auditoria;
     stop
-  else (No)
+  else ([No])
     :Mantener recepcion en PENDIENTE;
     :Registrar discrepancia para revision;
     stop
   endif
-else (No)
+else ([No])
   |Sistema ERP|
   :Registrar rechazo y motivo;
   :Mantener historial de la requisicion;

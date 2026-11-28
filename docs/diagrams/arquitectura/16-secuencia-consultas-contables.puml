@@ -1,5 +1,6 @@
 @startuml TSS_Secuencia_Consultas_Contables
 !include ../_estilo.iuml
+skinparam maxMessageSize 150
 title Mayor y balance de prueba desde asientos contabilizados
 hide footbox
 

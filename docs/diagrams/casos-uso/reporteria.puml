@@ -30,19 +30,19 @@ RRHH -- Personnel
 Almacen -- Stock
 Almacen -- InventoryAnalysis
 
-note bottom of Dashboard
+note right of Dashboard
   Implementado: cuatro indicadores con permisos por fuente,
   alcance global autorizado e instantánea compartida.
   Periodo contable opcional; sin él, resultado no disponible.
 end note
-note bottom of Finance
+note right of Finance
   Periodo, filtros, orden y página son parámetros de consulta,
   no casos de uso autónomos del actor.
 end note
 
-note bottom of Profit
+note right of Profit
   Rentabilidad, margen, rotación, ABC, inactividad
-  y costos de personal siguen en diseño.
+  y los costos de personal requieren un módulo de nómina aún no disponible.
 end note
 
 @enduml
