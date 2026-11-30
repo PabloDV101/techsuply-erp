@@ -18,6 +18,11 @@ public abstract class PostgresIntegrationSupport {
 
     /** Test-only chart and current-day period for operational posting integration scenarios. */
     protected void configureInventoryAccounting(JdbcTemplate db, long actorId) {
+        configurarContabilidadInventario(db, actorId);
+    }
+
+    /** Igual que {@link #configureInventoryAccounting}, para pruebas con base propia que no heredan esta clase. */
+    public static void configurarContabilidadInventario(JdbcTemplate db, long actorId) {
         String suffix = UUID.randomUUID().toString().replace("-", "").substring(0, 12).toUpperCase(java.util.Locale.ROOT);
         long inventory = account(db, suffix + "I", "Inventario", "ACTIVO", "DEUDORA");
         long received = account(db, suffix + "R", "Mercancía recibida no facturada", "PASIVO", "ACREEDORA");
@@ -45,10 +50,15 @@ public abstract class PostgresIntegrationSupport {
 
     @DynamicPropertySource
     static void postgresProperties(DynamicPropertyRegistry registry) {
-        POSTGRES.start();
-        registry.add("spring.datasource.url", POSTGRES::getJdbcUrl);
-        registry.add("spring.datasource.username", POSTGRES::getUsername);
-        registry.add("spring.datasource.password", POSTGRES::getPassword);
+        registrarPropiedades(registry, POSTGRES);
+    }
+
+    /** Configuración común de Spring para un contenedor desechable (compartido o propio de una clase). */
+    public static void registrarPropiedades(DynamicPropertyRegistry registry, PostgreSQLContainer postgres) {
+        postgres.start();
+        registry.add("spring.datasource.url", postgres::getJdbcUrl);
+        registry.add("spring.datasource.username", postgres::getUsername);
+        registry.add("spring.datasource.password", postgres::getPassword);
         registry.add("spring.jpa.hibernate.ddl-auto", () -> "validate");
         registry.add("spring.jpa.open-in-view", () -> "false");
         registry.add("spring.flyway.enabled", () -> "true");
