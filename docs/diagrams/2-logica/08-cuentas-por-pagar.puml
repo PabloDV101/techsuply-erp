@@ -1,0 +1,79 @@
+@startuml 08-cuentas-por-pagar
+!include ../_estilo.iuml
+title Vista lógica — Cuentas por pagar y pagos a proveedores
+
+class CuentaPorPagar <<tabla>> {
+  facturaProveedor: FacturaProveedor {único}
+  proveedor: Proveedor
+  asientoContable: AsientoContable {único}
+  montoOriginal: Decimal
+  fechaEmision: LocalDate
+  fechaVencimiento: LocalDate
+  creadoEn: Instant
+  ..
+  «trigger» cuenta_por_pagar_historica
+}
+class PagoProveedor <<tabla>> {
+  folio: String {único}
+  proveedor: Proveedor
+  fechaPago: Instant
+  monto: Decimal
+  medio: MedioPago
+  referencia: String [0..1]
+  claveIdempotencia: String {único}
+  estado: REGISTRADO | CONFIRMADO
+  registradoPor: Usuario
+  asientoContable: AsientoContable [0..1] {único}
+  fechaContable: LocalDate [0..1]
+  confirmadoPor: Usuario [0..1]
+  confirmadoEn: Instant [0..1]
+  ..
+  «trigger» pago_proveedor_conciliado
+  «trigger» pago_proveedor_historia
+}
+class AplicacionPagoProveedor <<tabla>> {
+  montoAplicado: Decimal
+  aplicadoPor: Usuario
+  claveIdempotencia: String {único}
+  huellaSolicitud: String
+  asientoContable: AsientoContable [0..1] {único}
+  creadoEn: Instant
+  ..
+  «trigger» aplicacion_pago_exige_confirmacion
+  «trigger» aplicacion_pago_proveedor_guardia
+}
+class ConfiguracionCuentaPagoProveedor <<tabla>> {
+  cuentaFondos: CuentaContable
+  actualizadoPor: Usuario
+  actualizadoEn: Instant
+}
+class ConfiguracionCuentaFacturaProveedor <<tabla>> {
+  concepto: IVA_ACREDITABLE | CUENTAS_POR_PAGAR {PK}
+  cuentaContable: CuentaContable
+  actualizadoPor: Usuario
+  actualizadoEn: Instant
+}
+package "Enumeraciones" <<Frame>> {
+  enum MedioPago {
+    TRANSFERENCIA
+    CHEQUE
+    EFECTIVO
+    TARJETA
+    OTRO
+  }
+}
+
+PagoProveedor "1" *-- "*" AplicacionPagoProveedor
+AplicacionPagoProveedor "*" --> "1" CuentaPorPagar
+
+note bottom of CuentaPorPagar
+  Se crea al validar la factura de proveedor
+  (trigger factura_validada_requiere_cxp).
+end note
+
+legend bottom
+  «entidad» = entidad JPA · «tabla» = tabla accedida con JdbcTemplate · «función pura» = cálculo de dominio sin estado.
+  Las tablas tienen id bigint autogenerado (omitido) salvo las marcadas con {PK}. [0..1] = columna opcional. Las referencias a clases de otros módulos
+  se muestran como atributos tipados. Bajo ".." se listan restricciones de unicidad y triggers de integridad.
+endlegend
+@enduml

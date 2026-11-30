@@ -1,0 +1,48 @@
+@startuml 15-secuencia-cobro-cliente
+!include ../_estilo.iuml
+title Vista de procesos — Registrar, confirmar y aplicar un cobro
+autonumber
+
+actor "Contador" as K
+participant "CobrosClientes\nController" as C
+participant "CobrosClientes\nService" as S
+participant "GeneradorFolios" as G
+participant "AsientoContable\nService" as A
+database "PostgreSQL" as DB
+
+K -> C : POST /accounting/customer-receipts
+C -> S : registrar(cliente, monto, medio, clave)
+activate S
+S -> G : siguiente(COBRO_CLIENTE)
+G --> S : "CB-0000000001"
+S -> DB : INSERT cobro (REGISTRADO)
+S --> K : 200
+deactivate S
+
+K -> C : POST …/{id}/confirm
+C -> S : confirmar(id, fechaContable)
+activate S
+S -> A : asiento fondos (debe) / anticipos (haber)
+S -> A : contabilizar
+S -> DB : cobro CONFIRMADO
+S --> K : 200
+deactivate S
+
+K -> C : POST …/{id}/applications
+C -> S : aplicar(id, cuentaPorCobrar, monto, clave)
+activate S
+S -> DB : bloqueo por clave de idempotencia
+alt clave ya usada con la misma huella
+  S --> K : 200 (sin duplicar)
+else nueva aplicación
+  S -> DB : saldo CxC y disponible del cobro
+  alt monto ≤ saldo y ≤ disponible, mismo cliente
+    S -> DB : INSERT aplicación
+    S -> A : asiento anticipos (debe) / CxC (haber)
+    S --> K : 200 saldo actualizado
+  else excede
+    S --> K : 409 "La aplicación supera el saldo…"
+  end
+end
+deactivate S
+@enduml

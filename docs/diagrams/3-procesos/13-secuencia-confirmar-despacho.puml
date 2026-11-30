@@ -1,0 +1,41 @@
+@startuml 13-secuencia-confirmar-despacho
+!include ../_estilo.iuml
+title Vista de procesos — Confirmar despacho (total o parcial)
+autonumber
+
+actor "Almacenista" as U
+participant "DespachoController" as C
+participant "DespachoService" as S
+participant "PedidoVenta" as P
+participant "InventarioService" as INV
+participant "IntegracionInventario\nContableService" as ACC
+participant "AuditTrail" as AU
+database "PostgreSQL" as DB
+
+U -> C : POST /sales/dispatches/{id}/confirm
+activate C
+C -> S : confirmar(id)
+activate S
+S -> DB : bloquear pedido y despacho (FOR UPDATE)
+alt despacho ya CONFIRMADO
+  S --> C : respuesta actual (idempotente)
+else BORRADOR y pedido CONFIRMADO / PARCIALMENTE_DESPACHADO
+  loop por línea (ordenadas por producto)
+    S -> INV : registrarSalidaDespacho(línea)
+    activate INV
+    INV -> DB : física −= cant., reservada −= cant.
+    INV -> DB : INSERT movimiento SALIDA (costo promedio)
+    deactivate INV
+  end
+  S -> DB : ¿quedan líneas con pendiente?
+  S -> P : registrarDespacho(completo)
+  note right of P : DESPACHADO o\nPARCIALMENTE_DESPACHADO
+  S -> ACC : contabilizarDespacho(id, fecha)
+  ACC -> DB : asiento costo de venta / inventario
+  S -> AU : SALES_DISPATCH_CONFIRMED
+  S --> C : DespachoResponse
+end
+deactivate S
+C --> U : 200
+deactivate C
+@enduml

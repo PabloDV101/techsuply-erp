@@ -1,5 +1,6 @@
 package com.techsupply.erp_backend.contabilidad.application;
 
+import java.time.Clock;
 import com.techsupply.erp_backend.audit.application.AuditAction;
 import com.techsupply.erp_backend.audit.application.AuditField;
 import com.techsupply.erp_backend.audit.application.AuditTrail;
@@ -24,16 +25,16 @@ public class IntegracionInventarioContableService {
     private static final String COSTO_VENTAS = "COSTO_DE_VENTAS";
     private static final String AJUSTE_POSITIVO = "AJUSTE_INVENTARIO_POSITIVO";
     private static final String AJUSTE_NEGATIVO = "AJUSTE_INVENTARIO_NEGATIVO";
-    private static final java.time.ZoneId BUSINESS_ZONE = java.time.ZoneId.of("America/Mexico_City");
     private final JdbcTemplate db;
     private final AsientoContableService entries;
     private final AuthenticatedUserProvider users;
     private final AuditTrail audit;
 
     public IntegracionInventarioContableService(JdbcTemplate db, AsientoContableService entries,
-            AuthenticatedUserProvider users, AuditTrail audit) {
-        this.db = db; this.entries = entries; this.users = users; this.audit = audit;
+            AuthenticatedUserProvider users, AuditTrail audit, Clock clock) {
+        this.db = db; this.entries = entries; this.users = users; this.audit = audit; this.clock = clock;
     }
+    private final Clock clock;
 
     @Transactional(readOnly = true) @PreAuthorize("hasAuthority('CONTABILIDAD_INVENTARIO_LEER')")
     public ConfiguracionCuentasInventarioResponse configuracion() {
@@ -72,7 +73,7 @@ public class IntegracionInventarioContableService {
         db.update("delete from configuracion_cuentas_inventario");
         desired.forEach((concept, id) -> db.update("insert into configuracion_cuentas_inventario" +
             "(concepto,cuenta_contable_id,actualizado_por_usuario_id,actualizado_en) values (?,?,?,?)",
-            concept, id, actor, java.sql.Timestamp.from(java.time.Instant.now())));
+            concept, id, actor, java.sql.Timestamp.from(clock.instant())));
         audit.change(AuditAction.ACCOUNTING_INVENTORY_CONFIGURED, 1L, Set.of(AuditField.CUENTAS_CONTABLES), null, null);
         return configuracion();
     }

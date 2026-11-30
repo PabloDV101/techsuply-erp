@@ -3,13 +3,16 @@
 .env.*
 !.env.example
 **/.env
-**/application.yaml
+# Overrides locales privados de Spring (application.yaml sí se versiona y no contiene secretos)
+**/application-local.yaml
+**/application-local.properties
 
 # Java / Maven
 erp-backend/target/
 **/target/
 *.class
 *.log
+hs_err_pid*.log
 
 # Node / React
 frontend/node_modules/

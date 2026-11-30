@@ -1,0 +1,104 @@
+@startuml 07-cuentas-por-cobrar
+!include ../_estilo.iuml
+title Vista lógica — Facturación contable, cuentas por cobrar y cobros
+
+class IntegracionFacturaVenta <<tabla>> {
+  facturaVenta: FacturaVenta {único}
+  estado: PENDIENTE | CONTABILIZADA
+  asientoContable: AsientoContable [0..1] {único}
+  fechaContable: LocalDate [0..1]
+  intentos: Integer
+  ultimaFechaIntentada: LocalDate [0..1]
+  ultimoCodigoError: UltimoCodigoErrorIntegracionFacturaVenta [0..1]
+  ultimoIntentoPor: Usuario [0..1]
+  emitidaEn: Instant
+  contabilizadaEn: Instant [0..1]
+  ..
+  «trigger» factura_venta_contabilidad_inmutable
+}
+class CuentaPorCobrar <<tabla>> {
+  facturaVenta: FacturaVenta {único}
+  cliente: Cliente
+  montoOriginal: Decimal
+  fechaEmision: LocalDate
+  fechaVencimiento: LocalDate
+  creadoEn: Instant
+  ..
+  «trigger» cuenta_por_cobrar_venta_historica
+}
+class CobroCliente <<tabla>> {
+  folio: String {único}
+  cliente: Cliente
+  fecha: Instant
+  monto: Decimal
+  medio: MedioPago
+  referencia: String [0..1]
+  registradoPor: Usuario
+  claveIdempotencia: String {único}
+  estado: REGISTRADO | CONFIRMADO
+  asientoContable: AsientoContable [0..1] {único}
+  fechaContable: LocalDate [0..1]
+  confirmadoPor: Usuario [0..1]
+  confirmadoEn: Instant [0..1]
+  ..
+  «trigger» cobro_cliente_historico
+}
+class AplicacionCobro <<tabla>> {
+  montoAplicado: Decimal
+  fechaAplicacion: Instant
+  aplicadoPor: Usuario
+  claveIdempotencia: String {único}
+  huellaSolicitud: String
+  asientoContable: AsientoContable [0..1] {único}
+  ..
+  «trigger» aplicacion_cobro_asiento_requerido
+  «trigger» aplicacion_cobro_historica
+}
+class ConfiguracionCuentaCobro <<tabla>> {
+  medio: MedioPago {PK}
+  cuentaFondos: CuentaContable
+  cuentaAnticipos: CuentaContable
+  actualizadoPor: Usuario
+  actualizadoEn: Instant
+}
+class ConfiguracionCuentaFacturaVenta <<tabla>> {
+  concepto: CLIENTES_POR_COBRAR | VENTAS | IMPUESTOS_TRASLADADOS {PK}
+  cuentaContable: CuentaContable {único}
+  actualizadoPor: Usuario
+  actualizadoEn: Instant
+}
+package "Enumeraciones" <<Frame>> {
+  enum UltimoCodigoErrorIntegracionFacturaVenta {
+    CONFIGURACION_INCOMPLETA
+    CUENTAS_INVALIDAS
+    PERIODO_NO_DISPONIBLE
+    FACTURA_SIN_IMPORTE
+    ERROR_CONTABLE
+  }
+  enum MedioPago {
+    EFECTIVO
+    TRANSFERENCIA
+    CHEQUE
+    TARJETA
+    OTRO
+  }
+}
+
+CobroCliente "1" *-- "*" AplicacionCobro
+AplicacionCobro "*" --> "1" CuentaPorCobrar
+
+note bottom of IntegracionFacturaVenta
+  Bandeja de salida (outbox): la factura se encola al
+  emitirse y se contabiliza con un reintento autorizado.
+end note
+note bottom of AplicacionCobro
+  Σ aplicaciones ≤ monto del cobro y ≤ saldo de la
+  cuenta por cobrar; mismo cliente.
+end note
+
+legend bottom
+  «entidad» = entidad JPA · «tabla» = tabla accedida con JdbcTemplate · «función pura» = cálculo de dominio sin estado.
+  Las tablas tienen id bigint autogenerado (omitido) salvo las marcadas con {PK}. [0..1] = columna opcional. Las referencias a clases de otros módulos
+  se muestran como atributos tipados. Bajo ".." se listan restricciones de unicidad y triggers de integridad.
+endlegend
+@enduml

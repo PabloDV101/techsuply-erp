@@ -1,5 +1,7 @@
 package com.techsupply.erp_backend.inventario.application;
 
+import com.techsupply.erp_backend.common.infrastructure.GeneradorFolios;
+import com.techsupply.erp_backend.common.domain.TipoFolio;
 import com.techsupply.erp_backend.audit.application.AuditAction;
 import com.techsupply.erp_backend.audit.application.AuditField;
 import com.techsupply.erp_backend.audit.application.AuditState;
@@ -18,9 +20,7 @@ import jakarta.persistence.EntityManager;
 import java.math.BigDecimal;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -38,16 +38,17 @@ public class ConteoInventarioService {
     private final EntityManager em;
     private final AuthenticatedUserProvider users;
     private final AuditTrail audit;
-    public ConteoInventarioService(ConteoInventarioRepository counts, JdbcTemplate db, EntityManager em, AuthenticatedUserProvider users, AuditTrail audit) {
-        this.counts = counts; this.db = db; this.em = em; this.users = users; this.audit = audit;
+    public ConteoInventarioService(ConteoInventarioRepository counts, JdbcTemplate db, EntityManager em, AuthenticatedUserProvider users, AuditTrail audit,
+            GeneradorFolios folios) {
+        this.counts = counts; this.db = db; this.em = em; this.users = users; this.audit = audit; this.folios = folios;
     }
+    private final GeneradorFolios folios;
     @Transactional @PreAuthorize("hasAuthority('INVENTARIO_CONTEOS_ADMIN')")
     public ConteoResponse crear(CrearConteoRequest request) {
         activo("almacenes", request.almacenId());
-        long seq = Objects.requireNonNull(db.queryForObject("select nextval('conteo_inventario_folio_seq')", Long.class));
-        if (seq > 999999999999L) throw conflict("Secuencia de folios agotada");
+        String folio = folios.siguiente(TipoFolio.CONTEO_INVENTARIO);
         Long actor = users.currentUser().orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Autenticación requerida")).usuarioId();
-        ConteoInventario count = new ConteoInventario("CI-" + String.format(Locale.ROOT, "%012d", seq), request.almacenId(), actor, request.fechaProgramada(), request.clase());
+        ConteoInventario count = new ConteoInventario(folio, request.almacenId(), actor, request.fechaProgramada(), request.clase());
         counts.save(count); em.flush();
         audit.change(AuditAction.INVENTORY_COUNT_CREATED, count.getId());
         return response(count);

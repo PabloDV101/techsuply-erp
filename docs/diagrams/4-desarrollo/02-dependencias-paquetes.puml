@@ -1,0 +1,57 @@
+@startuml 02-dependencias-paquetes
+!include ../_estilo.iuml
+title Vista de desarrollo — Dependencias reales entre paquetes Java (com.techsupply.erp_backend)
+top to bottom direction
+skinparam packageStyle folder
+skinparam nodesep 55
+skinparam ranksep 70
+
+package "reporteria" as rep {
+  }
+package "compras" as com {
+  }
+package "ventas" as ven {
+  }
+package "inventario" as inv {
+  }
+package "maestros" as mae {
+  }
+package "contabilidad" as con {
+  }
+package "notifications" as nt {
+  }
+package "security" as sec {
+  }
+package "audit" as aud {
+  }
+package "common\n<size:10>api · domain · infrastructure</size>" as cmn {
+  }
+
+rep ..> com
+rep ..> ven
+rep ..> inv
+rep ..> con
+com ..> mae
+com ..> inv
+com ..> con
+com ..> nt
+ven ..> inv
+ven ..> con
+inv ..> con
+inv ..> nt
+nt ..> sec
+com ..> sec
+ven ..> sec
+con ..> sec
+sec ..> aud
+mae ..> aud
+con ..> aud
+aud ..> cmn
+
+legend bottom
+  Cada flecha punteada es una dependencia «import» obtenida del código (no hay ciclos). Se omiten, para legibilidad:
+  · todos los paquetes → **common** (paginación, errores, folios, cálculo de importes);
+  · compras, inventario, ventas, reportería → **audit** (puerto AuditTrail);
+  · inventario y reportería → **security** (usuario autenticado).
+endlegend
+@enduml

@@ -1,5 +1,7 @@
 # TechSupply Solutions ERP
 
+[![CI](https://github.com/PabloDV101/techsuply-erp/actions/workflows/ci.yml/badge.svg)](https://github.com/PabloDV101/techsuply-erp/actions/workflows/ci.yml)
+
 ERP web para una distribuidora de componentes electrónicos y suministros de TI. El repositorio contiene una interfaz React/TypeScript, una API REST modular en Java 21 y Spring Boot, y persistencia PostgreSQL administrada con Flyway.
 
 ## Requisitos
@@ -22,6 +24,17 @@ Seguridad, catálogos, compras, inventario, ventas, contabilidad y reportería. 
 
 ## Documentación del producto
 
+| Entregable | Documento |
+|---|---|
+| Especificación de requisitos (SRS) | [docs/SRS_TechSupply_Solutions.md](docs/SRS_TechSupply_Solutions.md) |
+| Arquitectura 4+1, componentes reutilizables y patrones (SAD) | [docs/SAD_TechSupply_Solutions.md](docs/SAD_TechSupply_Solutions.md) |
+| Manual técnico (instalación, configuración, despliegue, mantenimiento y extensión) | [docs/MANUAL_TECNICO.md](docs/MANUAL_TECNICO.md) |
+| Manual de usuario con capturas anotadas | [docs/manual-usuario/MANUAL_USUARIO.md](docs/manual-usuario/MANUAL_USUARIO.md) |
+| Plan, casos y reporte de pruebas (incluye carga) | [docs/pruebas/PLAN_Y_REPORTE_PRUEBAS.md](docs/pruebas/PLAN_Y_REPORTE_PRUEBAS.md) |
+| Matriz de trazabilidad requisitos → código → pruebas | [docs/MATRIZ_TRAZABILIDAD.md](docs/MATRIZ_TRAZABILIDAD.md) |
+| Presentación ejecutiva | [docs/PRESENTACION_EJECUTIVA.md](docs/PRESENTACION_EJECUTIVA.md) |
+| Scripts SQL | Migraciones Flyway en `erp-backend/src/main/resources/db/migration/` · datos demo en [`database/demo_seed.sql`](database/demo_seed.sql) (catálogos y configuración) y [`database/demo_datos_prueba.sql`](database/demo_datos_prueba.sql) (historia operativa de 5 meses) |
+
 - [Instalación, configuración y demostración local](docs/INSTALACION_Y_USO_LOCAL.md)
 - [Contratos HTTP/OpenAPI](docs/api/README.md)
 - [Requisitos y reglas de negocio](docs/SRS_TechSupply_Solutions.md)
@@ -32,8 +45,8 @@ Seguridad, catálogos, compras, inventario, ventas, contabilidad y reportería. 
 ## Verificación
 
 ```bash
-cd erp-backend && ./mvnw verify
-cd ../frontend && npm run lint && npm run build
+cd erp-backend && ./mvnw verify            # añade -Pcoverage para reportes JaCoCo
+cd ../frontend && npm run lint && npm test && npm run build
 ```
 
-`verify` ejecuta pruebas unitarias y de integración; estas últimas requieren Docker. Las metas de carga, disponibilidad y cobertura deben medirse en un entorno representativo y no se garantizan por este comando.
+`verify` ejecuta pruebas unitarias y de integración; estas últimas requieren Docker. GitHub Actions (`.github/workflows/ci.yml`) ejecuta lo mismo en cada *push* y *pull request*. Las metas de carga, disponibilidad y cobertura deben medirse en un entorno representativo y no se garantizan por este comando.

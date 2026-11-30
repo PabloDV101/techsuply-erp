@@ -1,0 +1,49 @@
+@startuml 14-secuencia-factura-venta
+!include ../_estilo.iuml
+title Vista de procesos — Emitir factura y contabilizarla (bandeja de salida)
+autonumber
+
+actor "Vendedor" as V
+actor "Contador" as K
+participant "FacturaService" as F
+participant "IntegracionFactura\nVentaService" as I
+participant "ProcesadorFactura\nVentaContable" as P
+participant "AsientoContable\nService" as A
+participant "RegistrarFallo\nIntegración" as R
+database "PostgreSQL" as DB
+
+== Emisión (transacción de ventas) ==
+V -> F : emitir(pedidoId, claveIdempotencia)
+activate F
+F -> DB : validar pedido despachado y totales
+F -> DB : INSERT factura FAC-… y líneas (EMITIDA)
+F -> I : registrarEmision(facturaId)
+I -> DB : INSERT integración (PENDIENTE)
+F --> V : 201 factura
+deactivate F
+
+== Contabilización (reintento autorizado) ==
+K -> I : reintentar(facturaId, fechaContable)
+activate I
+I -> P : procesar(facturaId, fecha)
+activate P
+alt cuentas configuradas y periodo abierto
+  P -> A : crearDesdeOrigen(clientes / ventas / impuestos)
+  P -> A : contabilizar(asiento)
+  P -> DB : INSERT cuenta por cobrar
+  P -> DB : integración CONTABILIZADA
+  P --> I : resultado
+  I --> K : 200 CONTABILIZADA
+else error de configuración o contable
+  P --> I : excepción (se revierte)
+  I -> R : registrar(código) — REQUIRES_NEW
+  R -> DB : intentos += 1, último error
+  I --> K : 409/500 "permanece pendiente para reintento"
+end
+deactivate P
+deactivate I
+note over I, DB
+  Reintentar una factura ya contabilizada
+  devuelve el resultado sin duplicar el asiento.
+end note
+@enduml

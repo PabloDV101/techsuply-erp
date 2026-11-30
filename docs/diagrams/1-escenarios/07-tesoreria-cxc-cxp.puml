@@ -1,0 +1,48 @@
+@startuml 07-tesoreria-cxc-cxp
+!include ../_estilo.iuml
+title Vista de escenarios — Cuentas por cobrar, cuentas por pagar e integraciones contables
+left to right direction
+skinparam ranksep 90
+
+actor "Responsable\nde tesorería" as Tesoreria
+
+rectangle "Contabilidad · CxC, CxP e integraciones" {
+  usecase "Registrar cobro de cliente" as Cobro
+  usecase "Confirmar cobro\n(asiento fondos–anticipos)" as ConfCobro
+  usecase "Aplicar cobro a cuentas\npor cobrar (asiento)" as AplCobro
+  usecase "Registrar pago a proveedor" as Pago
+  usecase "Confirmar y aplicar pago a\ncuentas por pagar (asiento)" as ConfPago
+  usecase "Consultar cuentas por cobrar" as CxC
+  usecase "Consultar cuentas por pagar" as CxP
+  usecase "Consultar integraciones\nde facturas de venta" as Integr
+  usecase "Reintentar contabilización de\nfactura de venta (asiento + CxC)" as Reintentar
+  usecase "Configurar cuentas de\nintegración (ventas, inventario,\nproveedores, cobros, pagos)" as Config
+}
+
+actor "Contador" as Contador
+
+Tesoreria -- Cobro
+Tesoreria -- ConfCobro
+Tesoreria -- AplCobro
+Tesoreria -- Pago
+Tesoreria -- ConfPago
+
+CxC -- Contador
+CxP -- Contador
+Integr -- Contador
+Reintentar -- Contador
+Config -- Contador
+
+' Maquetación: 5 columnas (actores izq | casos izq | incluidos | casos der | actores der).
+AplCobro -[hidden]- CxC
+AplCobro -[hidden]- CxP
+AplCobro -[hidden]- Integr
+AplCobro -[hidden]- Reintentar
+AplCobro -[hidden]- Config
+
+legend bottom
+  Cada confirmación, aplicación o reintento exitoso genera un asiento CONTABILIZADO en la misma transacción.
+  Toda aplicación respeta: monto ≤ saldo de la cuenta y ≤ disponible del cobro/pago, mismo cliente o proveedor,
+  y una clave de idempotencia (reintentar no duplica). Un error de contabilización deja la factura pendiente.
+endlegend
+@enduml

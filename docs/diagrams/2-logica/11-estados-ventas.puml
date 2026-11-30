@@ -1,0 +1,66 @@
+@startuml 11-estados-ventas
+!include ../_estilo.iuml
+title Vista lógica — Estados de documentos de ventas
+
+state "Cotización (EstadoCotizacion)" as CO {
+  state "BORRADOR" as CO_B
+  state "VIGENTE" as CO_V
+  state "ACEPTADA" as CO_A
+  state "CANCELADA" as CO_X
+  state "VENCIDA" as CO_E
+  [*] --> CO_B : crear
+  CO_B --> CO_V : emitir()\n[vigenciaHasta ≥ hoy]
+  CO_V --> CO_A : aceptar()\n[vigenciaHasta ≥ hoy]
+  CO_B --> CO_X : cancelar()
+  CO_V --> CO_X : cancelar()
+  CO_A --> [*] : convertir en pedido
+  CO_X --> [*]
+  note bottom of CO_E
+    Valor definido; ninguna operación lo
+    asigna: la vigencia se valida por fecha
+    al emitir, aceptar y convertir.
+  end note
+}
+
+state "Pedido de venta (EstadoPedidoVenta)" as PV {
+  state "BORRADOR" as PV_B
+  state "CONFIRMADO" as PV_C
+  state "PARCIALMENTE_DESPACHADO" as PV_PD
+  state "DESPACHADO" as PV_D
+  state "CANCELADO" as PV_X
+  [*] --> PV_B : convertir cotización\n[ACEPTADA y vigente]
+  PV_B --> PV_C : confirmar()\n[disponible suficiente]\n/ reservar existencias
+  PV_C --> PV_PD : confirmar despacho\n[queda pendiente]
+  PV_PD --> PV_PD : confirmar despacho\n[queda pendiente]
+  PV_C --> PV_D : confirmar despacho\n[sin pendiente]
+  PV_PD --> PV_D : confirmar despacho\n[sin pendiente]
+  PV_B --> PV_X : cancelar(motivo)
+  PV_C --> PV_X : cancelar(motivo)\n[sin despachos borrador]\n/ liberar reserva
+  PV_PD --> PV_X : cancelar(motivo)\n[sin despachos borrador]\n/ liberar reserva pendiente
+  PV_D --> [*]
+  PV_X --> [*]
+}
+
+state "Despacho (EstadoDespacho)" as DE {
+  state "BORRADOR" as DE_B
+  state "CONFIRMADO" as DE_C
+  state "CANCELADO" as DE_X
+  [*] --> DE_B : registrar\n[cantidad ≤ pendiente]
+  DE_B --> DE_C : confirmar()\n/ salida + asiento de costo
+  DE_B --> DE_X : cancelar()
+  DE_C --> [*]
+  DE_X --> [*]
+}
+
+state "Factura de venta (EstadoFacturaVenta)" as FV {
+  state "BORRADOR" as FV_B
+  state "EMITIDA" as FV_E
+  [*] --> FV_B : crear desde pedido despachado
+  FV_B --> FV_E : emitir()\n/ encolar contabilización
+  FV_E --> [*]
+  note bottom of FV_B
+    Transitorio: un trigger exige que la
+    factura esté EMITIDA al hacer commit.
+  end note
+}
+@enduml

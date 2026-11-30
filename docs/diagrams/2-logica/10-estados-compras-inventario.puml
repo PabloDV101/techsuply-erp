@@ -1,0 +1,68 @@
+@startuml 10-estados-compras-inventario
+!include ../_estilo.iuml
+title Vista lógica — Estados de documentos de compras e inventario
+
+state "Orden de compra (EstadoOrdenCompra)" as OC {
+  state "BORRADOR" as OC_B
+  state "PENDIENTE_APROBACION" as OC_P
+  state "APROBADA" as OC_A
+  state "ENVIADA" as OC_E
+  state "PARCIALMENTE_RECIBIDA" as OC_PR
+  state "RECIBIDA" as OC_R
+  state "CANCELADA" as OC_X
+  [*] --> OC_B : crear
+  OC_B --> OC_P : enviarAprobacion()\n[tiene líneas]
+  OC_P --> OC_A : aprobar()\n[aprobador ≠ creador,\ntotales consistentes]
+  OC_A --> OC_E : registrarEnvio()
+  OC_E --> OC_PR : confirmar recepción\n[aceptado > 0 y queda saldo]
+  OC_PR --> OC_PR : confirmar recepción\n[queda saldo]
+  OC_E --> OC_R : confirmar recepción\n[completa]
+  OC_PR --> OC_R : confirmar recepción\n[completa]
+  OC_R --> [*]
+  note bottom of OC_X
+    Valor definido en el enum y en el
+    esquema; ninguna operación lo asigna.
+  end note
+}
+
+state "Recepción de compra (EstadoRecepcionCompra)" as RC {
+  state "PENDIENTE" as RC_P
+  state "CONFIRMADA" as RC_C
+  state "CANCELADA" as RC_X
+  [*] --> RC_P : registrar
+  RC_P --> RC_C : confirmar()\n/ entrada + asiento
+  RC_C --> [*]
+  note bottom of RC_X
+    Definido; sin operación
+    que lo asigne.
+  end note
+}
+
+state "Conteo físico (EstadoConteo)" as CI {
+  state "PROGRAMADO" as CI_P
+  state "EN_CAPTURA" as CI_E
+  state "CERRADO" as CI_C
+  state "CANCELADO" as CI_X
+  [*] --> CI_P : programar
+  CI_P --> CI_E : capturar(línea)
+  CI_E --> CI_E : capturar(línea)
+  CI_E --> CI_C : cerrar()\n[con líneas]
+  CI_P --> CI_X : cancelar()
+  CI_E --> CI_X : cancelar()
+  CI_C --> [*]
+  CI_X --> [*]
+}
+
+state "Ajuste de inventario (EstadoAjuste)" as AI {
+  state "PENDIENTE" as AI_P
+  state "APROBADO" as AI_A
+  state "RECHAZADO" as AI_R
+  state "APLICADO" as AI_X
+  [*] --> AI_P : solicitar\n/ avisar a aprobadores
+  AI_P --> AI_A : aprobar()\n[autorizador ≠ solicitante]
+  AI_P --> AI_R : rechazar(motivo)\n[autorizador ≠ solicitante]
+  AI_A --> AI_X : aplicar\n/ movimientos + asiento
+  AI_R --> [*]
+  AI_X --> [*]
+}
+@enduml

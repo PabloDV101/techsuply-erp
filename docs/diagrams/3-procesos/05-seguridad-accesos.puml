@@ -1,0 +1,46 @@
+@startuml 05-seguridad-accesos
+!include ../_estilo.iuml
+title Vista de procesos — Gestión de accesos y sesión
+
+|Administrador|
+start
+:Crear rol y asignarle permisos;
+|Sistema|
+if (¿El administrador posee todos\nlos permisos que delega?) then (no)
+  :Rechazar (403)\n"No puede delegar permisos que no posee";
+  stop
+else (sí)
+endif
+|Administrador|
+:Crear usuario (contraseña ≥ 12 caracteres)\ny asignarle roles;
+|Usuario|
+:Iniciar sesión;
+|Sistema|
+if (¿Cuenta activa, no bloqueada\ny contraseña correcta?) then (no)
+  :Incrementar intentos fallidos\n(al 5.º: bloqueo 15 min);
+  :Auditar acceso denegado;
+  stop
+else (sí)
+  :Emitir token aleatorio (2 h)\ny guardar solo su SHA-256;
+endif
+|Usuario|
+:Operar con el token Bearer;
+|Sistema|
+:Validar sesión y permisos en cada solicitud\n(403 y auditoría si falta el permiso);
+|Usuario|
+:Cerrar sesión;
+|Sistema|
+:Revocar token;
+|Administrador|
+if (¿Se debe retirar el acceso?) then (sí)
+  :Desactivar usuario;
+  |Sistema|
+  if (¿Es el último administrador activo?) then (sí)
+    :Rechazar (409);
+  else (no)
+    :Desactivar y revocar\ntodas sus sesiones;
+  endif
+else (no)
+endif
+stop
+@enduml

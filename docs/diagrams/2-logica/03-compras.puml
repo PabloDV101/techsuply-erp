@@ -1,0 +1,136 @@
+@startuml 03-compras
+!include ../_estilo.iuml
+title Vista lógica — Compras (módulo compras)
+
+class OrdenCompra <<entidad>> {
+  folio: String {único}
+  proveedor: Proveedor
+  departamento: Departamento
+  creadaPor: Usuario
+  aprobadaPor: Usuario [0..1]
+  aprobadaEn: Instant [0..1]
+  motivoRechazo: String [0..1]
+  fecha: Instant
+  estado: EstadoOrdenCompra
+  subtotal: Decimal(14,2)
+  impuestos: Decimal(14,2)
+  total: Decimal(14,2)
+  observaciones: String [0..1]
+  --
+  agregarDetalle(detalle: DetalleOrdenCompra)
+  enviarAprobacion()
+  aprobar(actor: Usuario, instante: Instant)
+  registrarEnvio()
+  registrarRecepcion(completa: boolean, hayAceptadas: boolean)
+}
+class DetalleOrdenCompra <<entidad>> {
+  producto: Producto
+  cantidad: Decimal(14,3)
+  precioUnitario: Decimal(14,2)
+  descuentoPct: Decimal(5,2)
+  tasaImpuesto: Decimal(5,2)
+  ..
+  {único: ordenCompra, producto}
+}
+class RecepcionCompra <<entidad>> {
+  folio: String {único}
+  almacen: Almacen
+  registradaPor: Usuario
+  claveIdempotencia: String {único}
+  fecha: Instant
+  estado: EstadoRecepcionCompra
+  referenciaExterna: String [0..1]
+  confirmadaEn: Instant [0..1]
+  ..
+  «trigger» recepcion_exige_asiento_contable
+  --
+  agregarDetalle(detalle: DetalleRecepcion)
+  confirmar(instante: Instant)
+}
+class DetalleRecepcion <<entidad>> {
+  cantidadRecibida: Decimal(14,3)
+  cantidadAceptada: Decimal(14,3)
+  cantidadRechazada: Decimal(14,3)
+  precioUnitarioRecibido: Decimal(14,2)
+  motivoRechazo: String [0..1]
+  ..
+  {único: recepcion, detalleOrdenCompra}
+}
+class FacturaProveedor <<tabla>> {
+  folioInterno: String {único}
+  proveedor: Proveedor
+  numeroFacturaProveedor: String
+  fechaEmision: LocalDate
+  fechaVencimiento: LocalDate
+  subtotal: Decimal
+  impuestos: Decimal
+  total: Decimal
+  estado: REGISTRADA | VALIDADA
+  registradaPor: Usuario
+  validadaPor: Usuario [0..1]
+  registradaEn: Instant
+  validadaEn: Instant [0..1]
+  asientoContable: AsientoContable [0..1] {único}
+  ..
+  {único: proveedor, numeroFacturaProveedor}
+  «trigger» factura_proveedor_historica
+  «trigger» factura_validada_requiere_cxp
+}
+class DetalleFacturaProveedor <<tabla>> {
+  cantidadFacturada: Decimal
+  precioUnitario: Decimal
+  descuentoPct: Decimal
+  tasaImpuesto: Decimal
+  subtotal: Decimal
+  impuestos: Decimal
+  total: Decimal
+  ..
+  {único: facturaProveedor, detalleOrdenCompra}
+  «trigger» detalle_factura_proveedor_historico
+}
+package "Enumeraciones" <<Frame>> {
+  enum EstadoOrdenCompra {
+    BORRADOR
+    PENDIENTE_APROBACION
+    APROBADA
+    ENVIADA
+    PARCIALMENTE_RECIBIDA
+    RECIBIDA
+    CANCELADA
+  }
+  enum EstadoRecepcionCompra {
+    PENDIENTE
+    CONFIRMADA
+    CANCELADA
+  }
+}
+package "Funciones de dominio" <<Frame>> {
+  class CalculoOrden <<función pura>> {
+    {static} calcular(lineas: List<Linea>): Totales
+    {static} pendiente(ordenada: BigDecimal, aceptada: BigDecimal): BigDecimal
+  }
+}
+
+OrdenCompra "1" *-- "1..*" DetalleOrdenCompra
+RecepcionCompra "*" --> "1" OrdenCompra
+DetalleRecepcion "*" --> "1" DetalleOrdenCompra
+RecepcionCompra "1" *-- "1..*" DetalleRecepcion
+FacturaProveedor "0..1" --> "1" OrdenCompra
+FacturaProveedor "1" *-- "1..*" DetalleFacturaProveedor
+DetalleFacturaProveedor "*" --> "1" DetalleOrdenCompra
+
+note right of OrdenCompra
+  aprobar(): aprobador ≠ creador y totales
+  iguales a la suma de las líneas.
+end note
+note bottom of DetalleRecepcion
+  aceptada + rechazada = recibida;
+  aceptado acumulado ≤ cantidad ordenada.
+end note
+
+legend bottom
+  «entidad» = entidad JPA · «tabla» = tabla accedida con JdbcTemplate · «función pura» = cálculo de dominio sin estado.
+  Las tablas tienen id bigint autogenerado (omitido) salvo las marcadas con {PK}. [0..1] = columna opcional. Las referencias a clases de otros módulos
+  se muestran como atributos tipados. Bajo ".." se listan restricciones de unicidad y triggers de integridad.
+endlegend
+@enduml

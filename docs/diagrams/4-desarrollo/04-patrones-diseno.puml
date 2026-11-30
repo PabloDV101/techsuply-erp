@@ -1,0 +1,103 @@
+@startuml 04-patrones-diseno
+!include ../_estilo.iuml
+title Vista de desarrollo — Patrones de diseño aplicados
+left to right direction
+skinparam linetype ortho
+skinparam nodesep 40
+skinparam ranksep 60
+
+package "MVC en capas (Controller → Service → Repository)" {
+  class PedidoController <<@RestController>> {
+    +crear(PedidoCreateRequest): ResponseEntity
+    +confirmar(id): PedidoResponse
+  }
+  class PedidoService <<@Service · Facade>> {
+    +crear(request): Resultado
+    +confirmar(id): PedidoResponse
+  }
+  interface PedidoVentaRepository <<Repository/DAO>> {
+    +bloquearPorId(id): Optional
+    +findByClaveIdempotencia(key): Optional
+  }
+  class PedidoVenta <<@Entity · Domain Model>> {
+    +confirmar()
+    +cancelar(motivo, actor, instante)
+  }
+  class PedidoResponse <<DTO record>>
+  PedidoController --> PedidoService
+  PedidoService --> PedidoVentaRepository
+  PedidoVentaRepository ..> PedidoVenta
+  PedidoService ..> PedidoResponse : mapea
+}
+
+package "Factory" {
+  class GeneradorFolios <<@Component>> {
+    +siguiente(TipoFolio): String
+  }
+  enum TipoFolio {
+    ORDEN_COMPRA
+    PEDIDO_VENTA
+    ASIENTO_CONTABLE
+    ...
+    +formatear(long): String
+  }
+  GeneradorFolios ..> TipoFolio
+  PedidoService --> GeneradorFolios
+}
+
+package "Strategy + Factory (exportación)" {
+  interface ReportRenderer {
+    +formato(): String
+    +contentType(): String
+    +render(filas): byte[]
+  }
+  class CsvReportRenderer
+  class XlsxReportRenderer
+  class PdfReportRenderer
+  class ReportRendererFactory {
+    +para(formato): Optional<ReportRenderer>
+  }
+  class ReportExportService {
+    -fuentes: Map<String, ReportSource>
+    +export(report, format, filtro, periodo)
+  }
+  ReportRenderer <|.. CsvReportRenderer
+  ReportRenderer <|.. XlsxReportRenderer
+  ReportRenderer <|.. PdfReportRenderer
+  ReportRendererFactory o-- "1..*" ReportRenderer
+  ReportExportService --> ReportRendererFactory
+}
+
+package "Puertos y adaptadores · Observer tras commit" {
+  interface AuditTrail <<puerto>> {
+    +change(action, id, campos, antes, después)
+  }
+  class JpaAuditTrail <<adaptador>>
+  interface NotificationPublisher <<puerto>> {
+    +publishAfterCommit(request)
+  }
+  class AfterCommitNotificationPublisher <<adaptador · Observer>>
+  class AvisosAprobacion <<caso de uso>> {
+    +aprobacionPendiente(módulo, recurso, id, permiso)
+  }
+  AvisosAprobacion --> NotificationPublisher
+  interface AuthenticatedUserProvider <<puerto>>
+  class SecurityContextAuthenticatedUserProvider <<adaptador>>
+  AuditTrail <|.. JpaAuditTrail
+  NotificationPublisher <|.. AfterCommitNotificationPublisher
+  AuthenticatedUserProvider <|.. SecurityContextAuthenticatedUserProvider
+  PedidoService --> AuditTrail
+  PedidoService --> AuthenticatedUserProvider
+}
+
+package "Chain of Responsibility (seguridad HTTP)" {
+  class OpaqueBearerAuthenticationFilter <<OncePerRequestFilter>>
+  class GlobalApiExceptionHandler <<@RestControllerAdvice>>
+  OpaqueBearerAuthenticationFilter ..> PedidoController
+  GlobalApiExceptionHandler ..> PedidoController
+  note bottom of OpaqueBearerAuthenticationFilter
+    El filtro autentica antes del controlador;
+    el advice traduce excepciones a ApiError.
+  end note
+}
+@enduml

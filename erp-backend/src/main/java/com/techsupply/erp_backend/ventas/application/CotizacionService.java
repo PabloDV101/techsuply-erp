@@ -1,5 +1,7 @@
 package com.techsupply.erp_backend.ventas.application;
 
+import com.techsupply.erp_backend.common.infrastructure.GeneradorFolios;
+import com.techsupply.erp_backend.common.domain.TipoFolio;
 import com.techsupply.erp_backend.audit.application.AuditAction;
 import com.techsupply.erp_backend.audit.application.AuditTrail;
 import com.techsupply.erp_backend.common.api.PageRequests;
@@ -36,10 +38,11 @@ public class CotizacionService {
     private final AuthenticatedUserProvider users;
     private final Clock clock;
     public CotizacionService(CotizacionRepository cotizaciones, DetalleCotizacionRepository detalles, AuditTrail audit,
-            JdbcTemplate db, NamedParameterJdbcTemplate namedDb, AuthenticatedUserProvider users, Clock clock) {
+            JdbcTemplate db, NamedParameterJdbcTemplate namedDb, AuthenticatedUserProvider users, Clock clock, GeneradorFolios folios) {
         this.cotizaciones = cotizaciones; this.detalles = detalles; this.audit = audit;
-        this.db = db; this.namedDb = namedDb; this.users = users; this.clock = clock;
+        this.db = db; this.namedDb = namedDb; this.users = users; this.clock = clock; this.folios = folios;
     }
+    private final GeneradorFolios folios;
     public record Resultado(CotizacionResponse cotizacion, boolean creada) {}
 
     @Transactional
@@ -68,9 +71,7 @@ public class CotizacionService {
             values = request.detalles().stream().map(CotizacionService::valores).toList();
             totals = CalculoCotizacion.calcular(values);
         } catch (IllegalArgumentException ex) { throw bad("Importes o líneas inválidos"); }
-        long seq = Objects.requireNonNull(db.queryForObject("select nextval('cotizacion_folio_seq')", Long.class));
-        if (seq > 999999999999L) throw conflict("Secuencia de folios agotada");
-        Cotizacion quote = cotizaciones.save(new Cotizacion("COT-" + String.format(Locale.ROOT, "%012d", seq),
+        Cotizacion quote = cotizaciones.save(new Cotizacion(folios.siguiente(TipoFolio.COTIZACION),
             request.clienteId(), actor, instante, request.vigenciaHasta(), key, totals));
         for (int i = 0; i < products.size(); i++) detalles.save(new DetalleCotizacion(quote.getId(), products.get(i), values.get(i)));
         cotizaciones.flush();

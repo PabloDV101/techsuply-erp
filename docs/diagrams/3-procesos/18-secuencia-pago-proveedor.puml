@@ -1,0 +1,44 @@
+@startuml 18-secuencia-pago-proveedor
+!include ../_estilo.iuml
+title Vista de procesos — Registrar y confirmar un pago a proveedor
+autonumber
+
+actor "Tesorería" as T
+participant "PagosProveedor\nService" as S
+participant "GeneradorFolios" as G
+participant "AsientoContable\nService" as A
+participant "AuditTrail" as AU
+database "PostgreSQL" as DB
+
+T -> S : registrar(proveedor, monto, medio, clave)
+activate S
+S -> DB : bloqueo por clave de idempotencia
+alt clave existente con los mismos datos
+  S --> T : pago existente
+else nueva
+  S -> G : siguiente(PAGO_PROVEEDOR)
+  G --> S : "PP-0000000001"
+  S -> DB : INSERT pago (REGISTRADO)
+  S -> AU : ACCOUNTING_SUPPLIER_PAYMENT_CREATED
+  S --> T : 200 pago
+end
+deactivate S
+
+T -> S : confirmar(id, aplicaciones)
+activate S
+S -> DB : SELECT pago … FOR UPDATE
+alt ya CONFIRMADO
+  S --> T : mismo resultado si las aplicaciones coinciden (si no, 409)
+else REGISTRADO
+  S -> S : validar Σ aplicaciones = monto\ny cuentas sin repetir
+  loop por cuenta por pagar
+    S -> DB : INSERT aplicación (trigger valida saldo)
+  end
+  S -> A : crearDesdePagoProveedor(CxP debe / fondos haber)
+  S -> A : contabilizar(asiento)
+  S -> DB : pago CONFIRMADO + asiento
+  S -> AU : ACCOUNTING_SUPPLIER_PAYMENT_CONFIRMED
+  S --> T : 200 pago confirmado
+end
+deactivate S
+@enduml

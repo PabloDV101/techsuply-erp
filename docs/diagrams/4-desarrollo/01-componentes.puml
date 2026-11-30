@@ -1,0 +1,75 @@
+@startuml 01-componentes
+!include ../_estilo.iuml
+title Vista de desarrollo — Componentes del backend e interfaces
+top to bottom direction
+skinparam nodesep 40
+skinparam ranksep 60
+
+component "SPA React" <<frontend>> as SPA
+interface "REST /api/v1\n(161 endpoints · OpenAPI)" as REST
+
+package "erp-backend · módulos de negocio" as BIZ {
+  component "Reportería" as REP
+  component "Compras" as COM
+  component "Ventas" as VEN
+  interface "CatalogoParaCompras" as I_CAT
+  interface "InventarioService\n(entradas, reservas, salidas, ajustes)" as I_INV
+  component "Maestros" as MAE
+  component "Inventario" as INV
+  interface "AsientoContableService\nIntegracionInventarioContableService\nIntegracionFacturaVentaService" as I_CON
+  component "Contabilidad" as CON
+}
+
+package "erp-backend · componentes reutilizables" as REU {
+  interface "AuthenticatedUserProvider\nDestinatariosPorPermiso" as I_USR
+  interface "AuditTrail" as I_AUD
+  interface "AvisosAprobacion\nNotificationPublisher" as I_NOT
+  interface "GeneradorFolios · PageRequests\nCalculoImportes · ApiError" as I_COM
+  component "Seguridad" as SEG
+  component "Auditoría" as AUD
+  component "Notificaciones" as NOT
+  component "Common" as CMN
+  interface "AuditActorProvider" as I_ACT
+  interface "AuthorizationDenialRecorder" as I_DEN
+}
+
+SPA ..> REST : <<use>>
+REST -- BIZ
+
+I_CAT -- MAE
+I_INV -- INV
+I_CON -- CON
+COM ..> I_CAT : <<use>>
+COM ..> I_INV : <<use>>
+VEN ..> I_INV : <<use>>
+COM ..> I_CON : <<use>>
+VEN ..> I_CON : <<use>>
+INV ..> I_CON : <<use>>
+REP ..> COM : consultas
+REP ..> VEN : consultas
+REP ..> INV : consultas
+REP ..> CON : consultas
+
+I_USR -- SEG
+I_AUD -- AUD
+I_NOT -- NOT
+I_COM -- CMN
+SEG -- I_ACT
+AUD -- I_DEN
+BIZ ..> I_USR : <<use>>
+BIZ ..> I_AUD : <<use>>
+BIZ ..> I_NOT : <<use>>
+BIZ ..> I_COM : <<use>>
+NOT ..> I_USR : <<use>>
+SEG ..> I_AUD : <<use>>
+AUD ..> I_ACT : <<use>>
+CMN ..> I_DEN : <<use>>
+
+legend bottom
+  Interfaz unida con línea sólida = interfaz **ofrecida**; flecha punteada «use» = interfaz **requerida**.
+  Una dependencia desde el paquete de módulos de negocio aplica a todos sus módulos (p. ej. todos auditan con AuditTrail).
+  Inversión de dependencias: Auditoría define AuditActorProvider y Seguridad lo implementa; Common define
+  AuthorizationDenialRecorder (para registrar 403) y AuditTrail lo extiende. Reportería usa los servicios de consulta
+  de cada módulo y sus estrategias ReportRenderer (CSV, XLSX, PDF).
+endlegend
+@enduml

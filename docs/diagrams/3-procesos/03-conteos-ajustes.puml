@@ -1,0 +1,41 @@
+@startuml 03-conteos-ajustes
+!include ../_estilo.iuml
+title Vista de procesos — Conteo físico y ajuste de inventario
+
+|Almacenista|
+start
+:Programar conteo\n(almacén, clase, fecha);
+|Sistema|
+:Conteo PROGRAMADO;
+|Almacenista|
+:Capturar cantidades contadas;
+|Sistema|
+:Calcular diferencia contra el\nsistema (EN_CAPTURA);
+|Almacenista|
+:Cerrar conteo;
+if (¿Hay diferencias?) then (no)
+  stop
+else (sí)
+  :Solicitar ajuste\n(motivo, líneas ±);
+endif
+|Sistema|
+:Ajuste PENDIENTE;
+:Notificar a supervisores;
+|Supervisor|
+if (¿Autoriza?) then (sí)
+  :Aprobar;
+else (no)
+  :Rechazar con motivo;
+  stop
+endif
+|Sistema|
+note right
+  El autorizador debe ser distinto
+  del solicitante.
+end note
+|Supervisor|
+:Aplicar ajuste;
+|Sistema|
+:Transacción única:\n• ajustar existencia\n• movimiento ENTRADA/SALIDA\n• asiento de inventario\n• estado APLICADO;
+stop
+@enduml

@@ -1,0 +1,191 @@
+@startuml 05-ventas
+!include ../_estilo.iuml
+title Vista lógica — Ventas (módulo ventas)
+
+class Cotizacion <<entidad>> {
+  folio: String {único}
+  cliente: Cliente
+  vendedor: Usuario
+  fecha: Instant
+  vigenciaHasta: LocalDate
+  estado: EstadoCotizacion
+  subtotal: Decimal(14,2)
+  impuestos: Decimal(14,2)
+  total: Decimal(14,2)
+  claveIdempotencia: String {único}
+  --
+  emitir(fechaNegocio: LocalDate)
+  aceptar(fechaNegocio: LocalDate)
+  cancelar()
+}
+class DetalleCotizacion <<entidad>> {
+  producto: Producto
+  cantidad: Decimal(14,3)
+  precioUnitario: Decimal(14,2)
+  descuentoPct: Decimal(5,2)
+  tasaImpuesto: Decimal(5,2)
+  ..
+  {único: cotizacion, producto}
+  --
+  lineaComercial(): Linea
+}
+class PedidoVenta <<entidad>> {
+  folio: String {único}
+  cliente: Cliente
+  vendedor: Usuario
+  almacen: Almacen
+  creadoPor: Usuario
+  canal: CanalVenta
+  modalidad: ModalidadVenta
+  fecha: Instant
+  estado: EstadoPedidoVenta
+  subtotal: Decimal(14,2)
+  impuestos: Decimal(14,2)
+  total: Decimal(14,2)
+  claveIdempotencia: String {único}
+  observaciones: String [0..1]
+  motivoCancelacion: String [0..1]
+  canceladoPor: Usuario [0..1]
+  canceladoEn: Instant [0..1]
+  ..
+  «trigger» proteger_pedido_cancelado
+  «trigger» proteger_pedido_despachado
+  --
+  confirmar()
+  registrarDespacho(completo: boolean)
+  cancelar(motivo: String, actor: Long, instante: Instant)
+}
+class DetallePedido <<entidad>> {
+  producto: Producto
+  cantidad: Decimal(14,3)
+  cantidadReservada: Decimal(14,3)
+  cantidadDespachada: Decimal(14,3)
+  precioUnitario: Decimal(14,2)
+  descuentoPct: Decimal(5,2)
+  tasaImpuesto: Decimal(5,2)
+  ..
+  {único: pedido, producto}
+  «trigger» proteger_detalle_pedido_despachado
+  «trigger» proteger_linea_pedido_cancelado
+  --
+  pendiente(): BigDecimal
+  lineaComercial(): Linea
+}
+class Despacho <<entidad>> {
+  folio: String {único}
+  almacen: Almacen
+  registradoPor: Usuario
+  fecha: Instant
+  estado: EstadoDespacho
+  claveIdempotencia: String {único}
+  ..
+  «trigger» despacho_exige_asiento_contable
+  «trigger» proteger_despacho
+  «trigger» proteger_despacho_cancelado
+  --
+  confirmar()
+  cancelar()
+}
+class DetalleDespacho <<entidad>> {
+  cantidad: Decimal(14,3)
+  costoUnitario: Decimal(16,4) [0..1]
+  ..
+  {único: despacho, detallePedido}
+  «trigger» proteger_detalle_despacho
+  «trigger» proteger_linea_despacho_cancelado
+}
+class FacturaVenta <<entidad>> {
+  folio: String {único}
+  cliente: Cliente
+  emitidaPor: Usuario
+  fechaEmision: LocalDate
+  fechaVencimiento: LocalDate
+  subtotal: Decimal(14,2)
+  impuestos: Decimal(14,2)
+  total: Decimal(14,2)
+  estado: EstadoFacturaVenta
+  claveIdempotencia: String {único}
+  ..
+  «trigger» factura_emitida_al_commit
+  «trigger» validar_cabecera_factura
+  --
+  emitir()
+}
+class DetalleFacturaVenta <<entidad>> {
+  producto: Producto
+  cantidad: Decimal(14,3)
+  precioUnitario: Decimal(14,2)
+  descuentoPct: Decimal(5,2)
+  tasaImpuesto: Decimal(5,2)
+  subtotal: Decimal(14,2)
+  impuestos: Decimal(14,2)
+  total: Decimal(14,2)
+  ..
+  {único: facturaVenta, detallePedido}
+  «trigger» validar_linea_factura
+}
+package "Enumeraciones" <<Frame>> {
+  enum EstadoCotizacion {
+    BORRADOR
+    VIGENTE
+    ACEPTADA
+    VENCIDA
+    CANCELADA
+  }
+  enum EstadoPedidoVenta {
+    BORRADOR
+    CONFIRMADO
+    PARCIALMENTE_DESPACHADO
+    DESPACHADO
+    CANCELADO
+  }
+  enum EstadoDespacho {
+    BORRADOR
+    CONFIRMADO
+    CANCELADO
+  }
+  enum EstadoFacturaVenta {
+    BORRADOR
+    EMITIDA
+  }
+}
+package "Funciones de dominio" <<Frame>> {
+  class CalculoCotizacion <<función pura>> {
+    {static} calcular(lineas: List<ValoresVenta.Linea>): Totales
+  }
+  class ValoresVenta <<función pura>> {
+    {static} cantidad(value: BigDecimal): BigDecimal
+    {static} cantidadPositiva(value: BigDecimal): BigDecimal
+    {static} precio(value: BigDecimal): BigDecimal
+    {static} porcentaje(value: BigDecimal): BigDecimal
+    {static} pendiente(cantidad: BigDecimal, despachada: BigDecimal): BigDecimal
+    {static} validarReserva(cantidad: BigDecimal, reservada: BigDecimal, despachada: BigDecimal)
+  }
+  class VigenciaCotizacion <<función pura>> {
+    {static} fechaNegocio(instante: Instant): LocalDate
+    {static} vigente(limite: LocalDate, fecha: LocalDate): boolean
+  }
+}
+
+Cotizacion "1" *-- "1..*" DetalleCotizacion
+PedidoVenta "0..1" --> "1" Cotizacion
+PedidoVenta "1" *-- "1..*" DetallePedido
+Despacho "*" --> "1" PedidoVenta
+Despacho "1" *-- "1..*" DetalleDespacho
+DetalleDespacho "*" --> "1" DetallePedido
+FacturaVenta "0..1" --> "1" PedidoVenta
+FacturaVenta "1" *-- "1..*" DetalleFacturaVenta
+DetalleFacturaVenta "*" --> "1" DetallePedido
+
+note right of PedidoVenta
+  Solo desde una cotización ACEPTADA y vigente;
+  copia líneas y condiciones. confirmar() reserva
+  existencias; cancelar() libera la reserva.
+end note
+
+legend bottom
+  «entidad» = entidad JPA · «tabla» = tabla accedida con JdbcTemplate · «función pura» = cálculo de dominio sin estado.
+  Las tablas tienen id bigint autogenerado (omitido) salvo las marcadas con {PK}. [0..1] = columna opcional. Las referencias a clases de otros módulos
+  se muestran como atributos tipados. Bajo ".." se listan restricciones de unicidad y triggers de integridad.
+endlegend
+@enduml

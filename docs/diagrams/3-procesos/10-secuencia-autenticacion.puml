@@ -1,0 +1,66 @@
+@startuml 10-secuencia-autenticacion
+!include ../_estilo.iuml
+title Vista de procesos — Autenticación y autorización de una solicitud
+autonumber
+
+actor "Usuario" as U
+box "Navegador" #F8FAFC
+  participant "SPA React\n(AuthContext, http.ts)" as SPA
+end box
+box "Backend Spring Boot" #F8FAFC
+  participant "OpaqueBearer\nAuthenticationFilter" as F
+  participant "AuthController" as AC
+  participant "AuthService" as AS
+  participant "Controlador y servicio\nde negocio\n(@PreAuthorize)" as BIZ
+  participant "AuditTrail" as AU
+end box
+database "PostgreSQL" as DB
+
+== Inicio de sesión ==
+U -> SPA : usuario + contraseña
+SPA -> AC : POST /api/v1/auth/login
+activate AC
+AC -> AS : login(request)
+activate AS
+AS -> DB : SELECT usuario … FOR UPDATE
+alt credenciales válidas y cuenta activa/no bloqueada
+  AS -> AS : generar token aleatorio (256 bits)
+  AS -> DB : INSERT tokens_sesion(hash SHA-256, vence = +2 h)
+  AS -> AU : verifiedLogin(usuario, sesión)
+  AS --> AC : token + permisos
+  AC --> SPA : 200 {accessToken, usuario}
+else credenciales inválidas
+  AS -> DB : incrementar intentos (bloqueo 15 min al 5.º)
+  AS -> AU : deniedLoginAfterCommit()
+  AS --> AC : 401
+  AC --> SPA : 401 "Credenciales inválidas…"
+end
+deactivate AS
+deactivate AC
+
+== Solicitud protegida ==
+SPA -> F : GET /api/v1/sales/orders\nAuthorization: Bearer <token>
+activate F
+F -> DB : buscar sesión por hash\n(no revocada, no vencida) + roles y permisos
+alt sesión válida
+  F -> BIZ : continuar con autoridades del usuario
+  activate BIZ
+  alt tiene el permiso requerido
+    BIZ --> SPA : 200 datos
+  else sin permiso
+    BIZ -> AU : deniedAuthorization()
+    BIZ --> SPA : 403 "Permiso insuficiente"
+  end
+  deactivate BIZ
+else token ausente, vencido o revocado
+  F --> SPA : 401 + WWW-Authenticate: Bearer
+  SPA -> SPA : limpiar sesión y volver al login
+end
+deactivate F
+
+== Cierre de sesión ==
+SPA -> AC : POST /api/v1/auth/logout
+AC -> AS : logout(token)
+AS -> DB : UPDATE tokens_sesion SET revocado_en
+AC --> SPA : 204
+@enduml

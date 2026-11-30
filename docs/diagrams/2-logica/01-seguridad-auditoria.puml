@@ -1,0 +1,119 @@
+@startuml 01-seguridad-auditoria
+!include ../_estilo.iuml
+title Vista lógica — Seguridad, auditoría y notificaciones (módulos security, audit, notifications)
+left to right direction
+class Usuario <<entidad>> {
+  username: String {único}
+  correo: String {único}
+  passwordHash: String
+  empleadoId: Long [0..1] {único}
+  clienteId: Long [0..1] {único}
+  activo: Boolean
+  intentosFallidos: Short
+  bloqueadoHasta: Instant [0..1]
+  ultimoAcceso: Instant [0..1]
+  creadoEn: Instant
+  ..
+  «trigger» usuarios_identificadores
+  --
+  incrementarIntentosFallidos()
+  reiniciarIntentosFallidos()
+}
+class Rol <<entidad>> {
+  codigo: String {único}
+  nombre: String
+  descripcion: String [0..1]
+  activo: Boolean
+}
+class Permiso <<entidad>> {
+  codigo: String {único}
+  modulo: String
+  accion: String
+  descripcion: String [0..1]
+  ..
+  {único: modulo, accion}
+}
+class UsuarioRol <<tabla>> {
+  asignadoPor: Usuario [0..1]
+  asignadoEn: Instant
+  ..
+  {PK: usuario, rol}
+}
+class TokenSesion <<entidad>> {
+  tokenHash: String {único}
+  emitidoEn: Instant
+  venceEn: Instant
+  revocadoEn: Instant [0..1]
+}
+class IdentificadorUsuario <<tabla>> {
+  identificador: String {PK}
+}
+class AuditEvent <<entidad>> {
+  actorTipo: AuditActorType
+  modulo: String
+  entidad: String
+  entidadId: Long [0..1]
+  accion: String
+  resultado: AuditResult
+  motivoCodigo: String [0..1]
+  fecha: Instant
+  detalle: JSON
+  ..
+  «trigger» auditoria_solo_insercion
+}
+class InternalNotification <<entidad>> {
+  tipoEvento: String
+  modulo: String
+  entidad: String
+  entidadId: Long
+  claveOperacion: String
+  canal: String
+  asunto: String
+  cuerpo: String
+  estado: NotificationStatus
+  creadaEn: Instant
+  leidaEn: Instant [0..1]
+  ..
+  {único: usuario, tipoEvento, claveOperacion}
+}
+package "Enumeraciones" <<Frame>> {
+  enum AuditActorType {
+    USUARIO
+    SISTEMA
+    ANONIMO
+  }
+  enum AuditResult {
+    EXITO
+    DENEGADO
+  }
+  enum NotificationStatus {
+    NO_LEIDA
+    LEIDA
+  }
+}
+
+Usuario "1" *-- "*" TokenSesion
+Usuario "1" *-- "1..*" IdentificadorUsuario
+AuditEvent "*" --> "0..1" Usuario
+InternalNotification "*" --> "1" Usuario
+Rol "*" -- "*" Permiso : roles_permisos >
+(Usuario, Rol) .. UsuarioRol
+
+note right of TokenSesion
+  Solo se guarda el SHA-256 del token Bearer.
+  Vigencia de 2 h; logout y desactivación lo revocan.
+end note
+note right of AuditEvent
+  Solo inserción (trigger auditoria_solo_insercion).
+end note
+note right of IdentificadorUsuario
+  Username y correo normalizados que
+  garantizan unicidad entre ambos campos.
+end note
+
+legend bottom
+  «entidad» = entidad JPA · «tabla» = tabla accedida con JdbcTemplate · «función pura» = cálculo de dominio sin estado.
+  Las tablas tienen id bigint autogenerado (omitido) salvo las marcadas con {PK}. [0..1] = columna opcional. Las referencias a clases de otros módulos
+  se muestran como atributos tipados. Bajo ".." se listan restricciones de unicidad y triggers de integridad.
+endlegend
+@enduml

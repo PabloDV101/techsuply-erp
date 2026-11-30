@@ -17,13 +17,7 @@ public class OpaqueTokenService {
 
     /** Se almacena el digest, no el token Bearer original. */
     public String calcularHash(String token) {
-        try {
-            byte[] digest = MessageDigest.getInstance("SHA-256")
-                .digest(token.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-            return java.util.HexFormat.of().formatHex(digest);
-        } catch (java.security.NoSuchAlgorithmException ex) {
-            throw new IllegalStateException("SHA-256 no está disponible en esta JVM", ex);
-        }
+        return com.techsupply.erp_backend.common.domain.Hashes.sha256Hex(token);
     }
 
     public boolean hashesIguales(String rawToken, String storedHash) {

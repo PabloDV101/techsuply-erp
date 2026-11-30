@@ -1,0 +1,63 @@
+@startuml 05-ventas
+!include ../_estilo.iuml
+title Vista de escenarios — Ventas
+left to right direction
+skinparam ranksep 90
+
+actor "Vendedor" as Vendedor
+
+rectangle "Ventas" {
+  usecase "Consultar cotizaciones" as ConsultarC
+  usecase "Crear cotización" as Cotizar
+  usecase "Calcular importes" as Calcular
+  usecase "Emitir cotización" as Emitir
+  usecase "Registrar aceptación\ndel cliente" as Aceptar
+  usecase "Cancelar cotización" as CancelarC
+  usecase "Consultar pedidos" as ConsultarP
+  usecase "Convertir cotización\nen pedido" as Convertir
+  usecase "Confirmar pedido" as Confirmar
+  usecase "Reservar existencias" as Reservar
+  usecase "Cancelar pedido" as Cancelar
+  usecase "Liberar reserva" as Liberar
+  usecase "Emitir factura" as Facturar
+  usecase "Encolar contabilización" as Encolar
+  usecase "Consultar facturas" as ConsultarF
+  usecase "Registrar despacho" as Despachar
+  usecase "Confirmar despacho\n(total o parcial)" as ConfirmarDesp
+  usecase "Registrar salida\ny asiento de costo" as Salida
+  usecase "Cancelar despacho\nen borrador" as CancelarD
+}
+
+actor "Almacenista" as Almacenista
+
+Vendedor -- ConsultarC
+Vendedor -- Cotizar
+Vendedor -- Emitir
+Vendedor -- Aceptar
+Vendedor -- CancelarC
+Vendedor -- ConsultarP
+Vendedor -- Convertir
+Vendedor -- Confirmar
+Vendedor -- Cancelar
+Vendedor -- Facturar
+Vendedor -- ConsultarF
+Cotizar ..> Calcular : <<include>>
+Confirmar ..> Reservar : <<include>>
+Cancelar ..> Liberar : <<include>>
+Facturar ..> Encolar : <<include>>
+Salida <.. ConfirmarDesp : <<include>>
+
+Despachar -- Almacenista
+ConfirmarDesp -- Almacenista
+CancelarD -- Almacenista
+
+' Maquetación: 5 columnas (actores izq | casos izq | incluidos | casos der | actores der).
+ConsultarP -[hidden]- Salida
+Calcular -[hidden]- Despachar
+Calcular -[hidden]- CancelarD
+
+legend bottom
+  Convertir exige cotización ACEPTADA y vigente con cliente y almacén activos. Reservar rechaza si el
+  disponible (física − reservada) es insuficiente. La factura se emite sobre un pedido despachado.
+endlegend
+@enduml

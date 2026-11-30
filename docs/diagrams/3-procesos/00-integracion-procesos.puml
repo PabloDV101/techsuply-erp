@@ -1,0 +1,39 @@
+@startuml 00-integracion-procesos
+!include ../_estilo.iuml
+title Vista de procesos — Integración de los procesos de negocio
+
+|Compras|
+start
+:Crear y aprobar\norden de compra;
+:Confirmar recepción;
+|Inventario|
+:Registrar entrada\n(existencia + movimiento);
+fork
+  |Contabilidad|
+  :Asiento de inventario\n(recepción);
+fork again
+  |Compras|
+  :Validar factura\nde proveedor;
+  |Contabilidad|
+  :Asiento y cuenta\npor pagar;
+  :Pago a proveedor\ny aplicación;
+end fork
+|Ventas|
+:Cotización aceptada\n→ pedido;
+|Inventario|
+:Reservar existencias;
+|Ventas|
+:Confirmar despacho;
+|Inventario|
+:Registrar salida;
+|Contabilidad|
+:Asiento de costo\nde venta;
+|Ventas|
+:Emitir factura;
+|Contabilidad|
+:Contabilizar factura\n→ cuenta por cobrar;
+:Cobro de cliente\ny aplicación;
+|Reportería|
+:Dashboard, reportes\ny estados financieros;
+stop
+@enduml

@@ -1,4 +1,5 @@
 package com.techsupply.erp_backend.reporteria.application;
+import com.techsupply.erp_backend.common.domain.FechaNegocio;
 
 import com.techsupply.erp_backend.common.api.PageResponse;
 import java.time.*;
@@ -14,14 +15,15 @@ import org.springframework.web.server.ResponseStatusException;
 @Transactional(readOnly=true,isolation=Isolation.REPEATABLE_READ)
 public class AnalyticalReportsService {
     private final NamedParameterJdbcTemplate db;
-    public AnalyticalReportsService(NamedParameterJdbcTemplate db) { this.db=db; }
+    private final java.time.Clock clock;
+    public AnalyticalReportsService(NamedParameterJdbcTemplate db, java.time.Clock clock) { this.db=db; this.clock=clock; }
     public record Filter(LocalDate from, LocalDate to, LocalDate asOf, Integer days, Long warehouseId,
                          Long productId, Long customerId, int page, int size, String sort, String direction) {}
     private MapSqlParameterSource params(Filter f, boolean range) {
         if(f.page()<0 || f.size()<1 || f.size()>100 || (f.direction()==null || !Set.of("asc","desc").contains(f.direction()))
             || (f.warehouseId()!=null && f.warehouseId()<1) || (f.productId()!=null && f.productId()<1)
             || (f.customerId()!=null && f.customerId()<1)) bad();
-        if(range && (f.from()==null || f.to()==null || f.from().isAfter(f.to()) || f.to().isAfter(LocalDate.now(ZoneId.of("America/Mexico_City")))
+        if(range && (f.from()==null || f.to()==null || f.from().isAfter(f.to()) || f.to().isAfter(FechaNegocio.hoy(clock))
                 || java.time.temporal.ChronoUnit.DAYS.between(f.from(),f.to())>3660)) bad();
         return new MapSqlParameterSource().addValue("from",f.from()).addValue("to",f.to()).addValue("asOf",f.asOf())
             .addValue("days",f.days()).addValue("warehouse",f.warehouseId()).addValue("product",f.productId())
@@ -52,7 +54,7 @@ public class AnalyticalReportsService {
     }
     @PreAuthorize("hasAuthority('REPORTERIA_INVENTARIO_LEER')")
     public PageResponse<Map<String,Object>> inactive(Filter f) {
-        if(f.asOf()==null || f.asOf().isAfter(LocalDate.now(ZoneId.of("America/Mexico_City"))) || f.days()==null || f.days()<1 || f.days()>36500) bad();
+        if(f.asOf()==null || f.asOf().isAfter(FechaNegocio.hoy(clock)) || f.days()==null || f.days()<1 || f.days()>36500) bad();
         return page("""
             with pairs as (select producto_id,almacen_id from existencias union select producto_id,almacen_id from minimos_producto_almacen
                           union select producto_id,almacen_id from movimientos_inventario), last_move as (

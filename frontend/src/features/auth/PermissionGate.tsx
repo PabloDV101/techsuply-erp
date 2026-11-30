@@ -2,6 +2,7 @@ import { Alert, Box, Button } from '@mui/material'
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import type { ReactNode } from 'react'
 import { useAuth } from './AuthContext'
+import { tienePermisos } from './permisos'
 
 /** Restringe una ruta por los permisos que el backend asignó en /auth/me. */
 export default function PermissionGate({ permissions, requireAll = false, children }: {
@@ -13,10 +14,7 @@ export default function PermissionGate({ permissions, requireAll = false, childr
   const location = useLocation()
   if (!user) return <Navigate to="/login" replace state={{ from: location }} />
 
-  const allowed = requireAll
-    ? permissions.every((permission) => user.permisos.includes(permission))
-    : permissions.some((permission) => user.permisos.includes(permission))
-  if (allowed) return children
+  if (tienePermisos(user.permisos, permissions, requireAll)) return children
 
   return (
     <Box sx={{ maxWidth: 640, mx: 'auto', mt: 4 }}>

@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { Box, IconButton, Paper, Tooltip, Typography } from '@mui/material'
+import { Box, Button, IconButton, Paper, Tooltip, Typography } from '@mui/material'
+import TuneIcon from '@mui/icons-material/Tune'
 import AddShoppingCartIcon from '@mui/icons-material/AddShoppingCart'
 import { http } from '../../../api/http'
 import { PATHS, PERM } from '../../../config/contract'
@@ -10,6 +11,7 @@ import DataTable from '../../../shared/DataTable'
 import { num } from '../../../shared/format'
 import { ProductoSelect } from '../../../shared/selects'
 import { useAuth } from '../../auth/AuthContext'
+import StockMinimoDialog from './StockMinimoDialog'
 
 export default function AlertasPage() {
   const navigate = useNavigate()
@@ -17,6 +19,7 @@ export default function AlertasPage() {
   const [page, setPage] = useState(0)
   const [size, setSize] = useState(10)
   const [productoId, setProductoId] = useState('')
+  const [configuring, setConfiguring] = useState(false)
   const products = useLookup(PATHS.productos)
 
   const q = useQuery({
@@ -37,7 +40,10 @@ export default function AlertasPage() {
 
   return (
     <Box>
-      <Typography variant="h5" sx={{ mb: 0.5 }}>Alertas globales de stock</Typography>
+      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 0.5 }}>
+        <Typography variant="h5">Alertas globales de stock</Typography>
+        {can(PERM.reportesMinimosConfigurar) && <Button variant="contained" startIcon={<TuneIcon />} onClick={() => setConfiguring(true)}>Configurar mínimo</Button>}
+      </Box>
       <Typography color="text.secondary" sx={{ mb: 2 }}>Productos activos cuyo disponible global en almacenes activos está en o debajo de su punto de reorden global. No es un indicador por almacén.</Typography>
       <Paper elevation={0} sx={{ p: 2, mb: 2 }}>
         <Typography variant="body2" color="text.secondary">Productos en alerta (resumen global)</Typography>
@@ -59,6 +65,7 @@ export default function AlertasPage() {
         ]}
         actions={canBuy ? () => <Tooltip title="Ir a órdenes de compra"><IconButton size="small" aria-label="Ir a órdenes de compra" onClick={() => navigate('/ordenes-compra')}><AddShoppingCartIcon fontSize="small" /></IconButton></Tooltip> : undefined}
       />
+      {configuring && <StockMinimoDialog onClose={() => setConfiguring(false)} />}
     </Box>
   )
 }

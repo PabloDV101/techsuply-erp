@@ -1,5 +1,7 @@
 package com.techsupply.erp_backend.ventas.application;
 
+import com.techsupply.erp_backend.common.infrastructure.GeneradorFolios;
+import com.techsupply.erp_backend.common.domain.TipoFolio;
 import com.techsupply.erp_backend.audit.application.*;
 import com.techsupply.erp_backend.common.api.*;
 import com.techsupply.erp_backend.inventario.application.InventarioService;
@@ -35,9 +37,12 @@ public class PedidoService {
     private final Clock clock;
     private final InventarioService inventario;
     private final EntityManager entityManager;
+    private final GeneradorFolios folios;
     public PedidoService(PedidoVentaRepository pedidos, DetallePedidoRepository detalles, CotizacionRepository cotizaciones,
             DetalleCotizacionRepository lineasCotizacion, JdbcTemplate db, NamedParameterJdbcTemplate namedDb,
-            AuthenticatedUserProvider users, AuditTrail audit, Clock clock, InventarioService inventario, EntityManager entityManager) {
+            AuthenticatedUserProvider users, AuditTrail audit, Clock clock, InventarioService inventario, EntityManager entityManager,
+            GeneradorFolios folios) {
+        this.folios=folios;
         this.pedidos=pedidos; this.detalles=detalles; this.cotizaciones=cotizaciones; this.lineasCotizacion=lineasCotizacion;
         this.db=db; this.namedDb=namedDb; this.users=users; this.audit=audit; this.clock=clock;
         this.inventario=inventario; this.entityManager=entityManager;
@@ -70,9 +75,7 @@ public class PedidoService {
         var products=namedDb.queryForList("select id, activo from productos where id in (:ids) order by id for share",Map.of("ids",ids));
         if (products.size()!=ids.size()) throw missing();
         if (products.stream().anyMatch(row -> !Boolean.TRUE.equals(row.get("activo")))) throw conflict("Producto inactivo");
-        long seq=Objects.requireNonNull(db.queryForObject("select nextval('pedido_venta_folio_seq')",Long.class));
-        if (seq>999999999999L) throw conflict("Secuencia de folios agotada");
-        PedidoVenta p=pedidos.save(new PedidoVenta("PED-"+String.format(Locale.ROOT,"%012d",seq),quote,request.almacenId(),actor,instant,key));
+        PedidoVenta p=pedidos.save(new PedidoVenta(folios.siguiente(TipoFolio.PEDIDO_VENTA),quote,request.almacenId(),actor,instant,key));
         lines.forEach(line -> detalles.save(new DetallePedido(p.getId(),line)));
         pedidos.flush();
         audit.change(AuditAction.SALES_ORDER_CREATED,p.getId());

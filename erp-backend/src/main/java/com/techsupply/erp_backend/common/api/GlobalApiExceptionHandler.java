@@ -72,10 +72,21 @@ public class GlobalApiExceptionHandler {
         return badRequest("El cuerpo o los parámetros de la solicitud no son válidos");
     }
 
+    /**
+     * Business rules throw {@link ResponseStatusException} with a server-authored Spanish reason
+     * (e.g. "La cotización debe estar aceptada y vigente"). For 4xx responses that reason is the
+     * most useful message for the user and never carries internal details, so it is returned as-is.
+     * 5xx responses and exceptions without a reason fall back to a generic message.
+     */
     @ExceptionHandler(ResponseStatusException.class)
     ResponseEntity<ApiError> responseStatus(ResponseStatusException ex) {
         HttpStatus knownStatus = HttpStatus.resolve(ex.getStatusCode().value());
         if (knownStatus == HttpStatus.FORBIDDEN) denialRecorder.deniedAuthorization();
+        String reason = ex.getReason();
+        if (ex.getStatusCode().is4xxClientError() && knownStatus != HttpStatus.FORBIDDEN
+                && reason != null && !reason.isBlank()) {
+            return error(ex.getStatusCode(), reason);
+        }
         String message = switch (knownStatus == null ? HttpStatus.INTERNAL_SERVER_ERROR : knownStatus) {
             case BAD_REQUEST -> "Solicitud inválida";
             case UNAUTHORIZED -> "Autenticación requerida o credenciales inválidas";

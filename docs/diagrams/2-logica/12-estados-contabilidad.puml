@@ -1,0 +1,62 @@
+@startuml 12-estados-contabilidad
+!include ../_estilo.iuml
+title Vista lógica — Estados de documentos contables y financieros
+
+state "Asiento contable (EstadoAsientoContable)" as AS {
+  state "BORRADOR" as AS_B
+  state "CONTABILIZADO" as AS_C
+  state "REVERSADO" as AS_R
+  state "CANCELADO" as AS_X
+  [*] --> AS_B : registrar
+  AS_B --> AS_B : editar(motivo)
+  AS_B --> AS_C : contabilizar()\n[Σ debe = Σ haber,\nperiodo ABIERTO]
+  AS_B --> AS_X : cancelar(motivo)
+  AS_C --> AS_R : revertir(motivo)\n/ crear contraasiento CONTABILIZADO
+  AS_C --> [*]
+  AS_R --> [*]
+  AS_X --> [*]
+}
+
+state "Periodo contable (EstadoPeriodoContable)" as PE {
+  state "ABIERTO" as PE_A
+  state "CERRADO" as PE_C
+  [*] --> PE_A : crear\n[sin traslape]
+  PE_A --> PE_C : cerrar()\n[sin asientos en BORRADOR]
+  PE_C --> [*]
+}
+
+state "Factura de proveedor" as FP {
+  state "REGISTRADA" as FP_R
+  state "VALIDADA" as FP_V
+  [*] --> FP_R : registrar
+  FP_R --> FP_R : actualizar
+  FP_R --> FP_V : validar\n[orden RECIBIDA]\n/ asiento + cuenta por pagar
+  FP_V --> [*]
+}
+
+state "Cobro de cliente" as CB {
+  state "REGISTRADO" as CB_R
+  state "CONFIRMADO" as CB_C
+  [*] --> CB_R : registrar
+  CB_R --> CB_C : confirmar\n/ asiento fondos–anticipos
+  CB_C --> CB_C : aplicar a CxC\n[monto ≤ saldo y ≤ disponible]
+  CB_C --> [*]
+}
+
+state "Pago a proveedor" as PP {
+  state "REGISTRADO" as PP_R
+  state "CONFIRMADO" as PP_C
+  [*] --> PP_R : registrar
+  PP_R --> PP_C : confirmar(aplicaciones)\n/ asiento CxP–fondos
+  PP_C --> [*]
+}
+
+state "Integración contable de factura de venta" as IF {
+  state "PENDIENTE" as IF_P
+  state "CONTABILIZADA" as IF_C
+  [*] --> IF_P : factura emitida
+  IF_P --> IF_P : reintentar\n[error]\n/ intentos += 1
+  IF_P --> IF_C : reintentar\n[configuración válida]\n/ asiento + cuenta por cobrar
+  IF_C --> [*]
+}
+@enduml

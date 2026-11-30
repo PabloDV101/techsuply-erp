@@ -18,7 +18,7 @@ Inicia la base:
 docker compose --env-file .env -f deploy/docker-compose.yml up -d
 ```
 
-Compose conserva los datos en un volumen llamado `techsupply_postgres_data`. `.env` no se carga automáticamente en Spring; exporta las variables de conexión para el backend:
+Compose conserva los datos en un volumen llamado `techsupply_postgres_data`. El backend importa de forma opcional ese mismo `.env` (desde `erp-backend/` o la raíz) y usa `POSTGRES_DB`, `POSTGRES_USER` y `POSTGRES_PASSWORD` como valores de conexión; el repositorio no contiene ninguna contraseña por defecto. Para otra base, exporta variables que tienen prioridad:
 
 ```bash
 export DB_URL=jdbc:postgresql://localhost:5432/techsupply_dev
@@ -74,12 +74,33 @@ Verificaciones disponibles:
 
 ```bash
 npm run lint
+npm test
 npm run build
 ```
 
 ## 5. Datos de demostración
 
 Después de migrar la base e iniciar sesión con un usuario activo que tenga rol `ADMINISTRADOR`, se puede cargar [`database/demo_seed.sql`](../database/demo_seed.sql) en esa base local. El script inserta catálogos y configuración de demostración; no crea operaciones históricas. Para probar el flujo, crea órdenes, recepciones, movimientos, pedidos, facturas y asientos desde la interfaz o la API. El seed está limitado a bases locales/de prueba y requiere el esquema hasta V25.
+
+Para tener datos históricos con los que revisar dashboard, reportes y estados financieros, carga después [`database/demo_datos_prueba.sql`](../database/demo_datos_prueba.sql):
+
+```bash
+psql "postgresql://<usuario>@localhost:5432/<base>" -v ON_ERROR_STOP=1 -f database/demo_seed.sql
+psql "postgresql://<usuario>@localhost:5432/<base>" -v ON_ERROR_STOP=1 -f database/demo_datos_prueba.sql
+# o, con el contenedor de Docker Compose:
+docker exec -i <contenedor-postgres> psql -U <usuario> -d <base> -v ON_ERROR_STOP=1 < database/demo_datos_prueba.sql
+```
+
+Qué agrega (sin tocar usuarios, roles ni permisos existentes):
+
+| Área | Datos |
+|---|---|
+| Catálogos | 2 categorías, 2 proveedores, 13 productos y 5 clientes más; mínimos por almacén |
+| Contabilidad | Periodos mensuales desde hace 4 meses (solo los tramos libres; no solapa ni reabre periodos) |
+| Compras | ≈20 órdenes recibidas con recepción, entrada al kardex, costo promedio y asiento; más una parcialmente recibida y una en cada estado abierto (enviada, aprobada, pendiente de aprobación, borrador) |
+| Ventas | ≈20 ventas completas (cotización → pedido → despacho → factura emitida, asiento de costo, asiento de factura y CxC) y documentos abiertos: 2 pedidos confirmados con reserva, 1 pedido borrador, 1 cancelado y cotizaciones aceptada, vigente y en borrador |
+
+Los documentos se crean con las mismas reglas que el backend (folios de sus secuencias, promedio ponderado, redondeo e integración contable) y pasan todos los triggers de integridad. La historia se carga una sola vez; volver a ejecutar el script solo completa catálogos faltantes. Al terminar, el script comprueba que las existencias cuadren con el kardex y que todos los asientos estén balanceados; si algo no cuadra, revierte la transacción completa. No genera eventos de auditoría porque no son acciones reales de usuarios.
 
 ## Límites de ejecución
 

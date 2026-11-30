@@ -1,5 +1,10 @@
 package com.techsupply.erp_backend.inventario.application;
+import com.techsupply.erp_backend.common.domain.FechaNegocio;
 
+import com.techsupply.erp_backend.common.infrastructure.GeneradorFolios;
+import com.techsupply.erp_backend.notifications.application.AvisosAprobacion;
+import com.techsupply.erp_backend.common.domain.TipoFolio;
+import java.time.Clock;
 import com.techsupply.erp_backend.audit.application.AuditAction;
 import com.techsupply.erp_backend.audit.application.AuditField;
 import com.techsupply.erp_backend.audit.application.AuditState;
@@ -37,9 +42,14 @@ public class AjusteInventarioService {
     private final InventarioService inventory;
     private final IntegracionInventarioContableService accounting;
     public AjusteInventarioService(AjusteInventarioRepository adjustments, JdbcTemplate db, EntityManager em, AuthenticatedUserProvider users, AuditTrail audit, InventarioService inventory,
-            IntegracionInventarioContableService accounting) {
+            IntegracionInventarioContableService accounting, GeneradorFolios folios, Clock clock, AvisosAprobacion avisos) {
+        this.avisos=avisos;
         this.adjustments=adjustments; this.db=db; this.em=em; this.users=users; this.audit=audit; this.inventory=inventory; this.accounting=accounting;
+        this.folios=folios; this.clock=clock;
     }
+    private final GeneradorFolios folios;
+    private final AvisosAprobacion avisos;
+    private final Clock clock;
     public record Resultado(AjusteResponse ajuste, boolean creado) {}
     @Transactional @PreAuthorize("hasAuthority('INVENTARIO_AJUSTES_REGISTRAR')")
     public Resultado crear(CrearAjusteRequest request) {
@@ -62,15 +72,15 @@ public class AjusteInventarioService {
         for (Long product:products.stream().sorted().toList()) activo("productos",product);
         for (var line:request.detalles().stream().filter(l->l.detalleConteoId()!=null).sorted(Comparator.comparing(CrearAjusteRequest.Linea::detalleConteoId)).toList())
             validarConteo(request.almacenId(),line);
-        long seq=Objects.requireNonNull(db.queryForObject("select nextval('ajuste_inventario_folio_seq')",Long.class));
-        if(seq>999999999999L) throw conflict("Secuencia de folios agotada");
+        String folio=folios.siguiente(TipoFolio.AJUSTE_INVENTARIO);
         Long actor=users.currentUser().orElseThrow(()->new ResponseStatusException(HttpStatus.UNAUTHORIZED,"Autenticación requerida")).usuarioId();
-        AjusteInventario adjustment=new AjusteInventario("AI-"+String.format(Locale.ROOT,"%012d",seq),request.almacenId(),reason,actor,key,Instant.now());
+        AjusteInventario adjustment=new AjusteInventario(folio,request.almacenId(),reason,actor,key,clock.instant());
         try {
             for(var line:request.detalles()) adjustment.agregarDetalle(line.productoId(),line.tipo(),line.cantidad(),line.costoUnitario(),line.detalleConteoId(),optional(line.motivoLinea()));
         } catch(IllegalArgumentException ex) { throw bad("Línea de ajuste inválida"); }
         adjustments.save(adjustment); em.flush();
         audit.change(AuditAction.INVENTORY_ADJUSTMENT_CREATED,adjustment.getId());
+        avisos.aprobacionPendiente("INVENTARIO","AJUSTE_INVENTARIO",adjustment.getId(),"INVENTARIO_AJUSTES_APROBAR");
         return new Resultado(response(adjustment),true);
     }
     @Transactional(readOnly = true) @PreAuthorize("hasAuthority('INVENTARIO_AJUSTES_LEER')")
@@ -101,8 +111,8 @@ public class AjusteInventarioService {
         AjusteInventario adjustment=adjustments.bloquearPorId(validarId(id)).orElseThrow(()->missing("Ajuste"));
         Long actor=users.currentUser().orElseThrow(()->new ResponseStatusException(HttpStatus.UNAUTHORIZED,"Autenticación requerida")).usuarioId();
         try {
-            if(approved) adjustment.aprobar(actor,Instant.now());
-            else adjustment.rechazar(actor,Instant.now(),motivoRechazo);
+            if(approved) adjustment.aprobar(actor,clock.instant());
+            else adjustment.rechazar(actor,clock.instant(),motivoRechazo);
         } catch(IllegalStateException | IllegalArgumentException ex) { throw conflict("Transición de ajuste no permitida"); }
         em.flush();
         audit.change(approved ? AuditAction.INVENTORY_ADJUSTMENT_APPROVED : AuditAction.INVENTORY_ADJUSTMENT_REJECTED,
@@ -120,9 +130,9 @@ public class AjusteInventarioService {
         }
         // Persist exit costs while the parent is still approved; V10 freezes applied details.
         em.flush();
-        Instant appliedAt = Instant.now();
+        Instant appliedAt = clock.instant();
         adjustment.marcarAplicado(appliedAt); em.flush();
-        accounting.contabilizarAjuste(id, java.time.LocalDate.ofInstant(appliedAt, java.time.ZoneId.of("America/Mexico_City")));
+        accounting.contabilizarAjuste(id, FechaNegocio.de(appliedAt));
         audit.change(AuditAction.INVENTORY_ADJUSTMENT_APPLIED,adjustment.getId(),Set.of(AuditField.ESTADO),AuditState.APROBADO,AuditState.APLICADO);
         return response(adjustment);
     }

@@ -27,6 +27,7 @@ export const PATHS = {
   facturadoCompras: `${API}/reports/purchases/invoiced`,
   facturadoVentas: `${API}/reports/sales/invoiced`,
   minimosBajos: `${API}/reports/inventory/low-stock`,
+  minimosAlmacen: `${API}/reports/inventory/minimums`,
   productosSinMovimiento: `${API}/reports/inventory/inactive-products`,
   abcInventario: `${API}/reports/inventory/abc`,
   rentabilidadClientes: `${API}/reports/sales/customer-profitability`,

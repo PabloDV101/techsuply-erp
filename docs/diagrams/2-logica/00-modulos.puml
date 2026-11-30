@@ -1,0 +1,48 @@
+@startuml 00-modulos
+!include ../_estilo.iuml
+title Vista lógica — Módulos del dominio y sus dependencias
+top to bottom direction
+skinparam packageStyle folder
+skinparam nodesep 70
+skinparam ranksep 75
+
+package "Reportería\n<size:10>Dashboard · reportes analíticos · exportación</size>" as REP {
+}
+package "Ventas\n<size:10>Cotización · PedidoVenta · Despacho · FacturaVenta</size>" as VEN {
+}
+package "Compras\n<size:10>OrdenCompra · RecepcionCompra · FacturaProveedor</size>" as COM {
+}
+package "Inventario\n<size:10>Existencia · Movimiento · Conteo · Ajuste</size>" as INV {
+}
+package "Contabilidad\n<size:10>Cuenta · Periodo · Asiento · CxC · CxP · Cobro · Pago</size>" as CON {
+}
+package "Gestión maestra\n<size:10>Producto · Categoría · Proveedor · Cliente · Almacén · Departamento</size>" as MAE {
+}
+package "Auditoría y notificaciones\n<size:10>AuditEvent · InternalNotification</size>" as TRA {
+}
+package "Seguridad\n<size:10>Usuario · Rol · Permiso · TokenSesion</size>" as SEG {
+}
+
+REP -down.> VEN : <<use>>
+REP -down.> COM : <<use>>
+REP -down.> INV : <<use>>
+REP -down.> CON : <<use>>
+VEN -down.> INV : reserva y salida
+COM -down.> INV : entrada por recepción
+VEN -down.> CON : asiento y CxC
+COM -down.> CON : asiento y CxP
+INV -right.> CON : asiento de valuación
+VEN -down.> MAE
+COM -down.> MAE
+INV -down.> MAE
+TRA -right.> SEG : actor y destinatario
+MAE -[hidden]down- TRA
+
+
+legend bottom
+  Flecha punteada = dependencia UML (el paquete origen usa clases o servicios del destino).
+  Son dependencias lógicas (datos y servicios); los imports Java se muestran en la vista de desarrollo.
+  Todos los módulos de negocio registran sus cambios en Auditoría (puerto AuditTrail); esas flechas se omiten.
+  Recursos humanos/nómina no forma parte del sistema implementado.
+endlegend
+@enduml

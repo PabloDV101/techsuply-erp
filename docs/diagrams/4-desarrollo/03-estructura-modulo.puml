@@ -1,0 +1,51 @@
+@startuml 03-estructura-modulo
+!include ../_estilo.iuml
+title Vista de desarrollo — Estructura interna de un módulo (ejemplo: ventas)
+top to bottom direction
+skinparam packageStyle folder
+skinparam nodesep 45
+skinparam ranksep 55
+
+package "ventas" {
+  package "api" {
+    class PedidoController <<@RestController>>
+  }
+  package "application" {
+    class PedidoService <<@Service>>
+    package "dto" {
+      class PedidoCreateRequest <<record>>
+      class PedidoResponse <<record>>
+    }
+  }
+  package "domain.model" {
+    class PedidoVenta <<@Entity>>
+    enum EstadoPedidoVenta
+    class CalculoCotizacion <<función pura>>
+  }
+  package "infrastructure.persistence" {
+    interface PedidoVentaRepository <<JpaRepository>>
+  }
+}
+package "otros módulos" {
+  class InventarioService <<inventario>>
+  interface AuditTrail <<audit>>
+}
+
+PedidoController ..> PedidoService
+PedidoController ..> PedidoCreateRequest
+PedidoService ..> PedidoResponse
+PedidoService ..> PedidoVentaRepository
+PedidoService ..> PedidoVenta
+PedidoService ..> CalculoCotizacion
+PedidoService ..> InventarioService : reserva
+PedidoService ..> AuditTrail
+PedidoVentaRepository ..> PedidoVenta
+PedidoVenta --> EstadoPedidoVenta
+
+hide empty members
+legend bottom
+  Reglas: api → application → domain ← infrastructure. Los controladores nunca acceden a repositorios
+  ni exponen entidades; otros módulos se usan solo a través de sus servicios de aplicación o interfaces.
+  Todos los módulos (maestros, compras, inventario, ventas, contabilidad) siguen esta misma plantilla.
+endlegend
+@enduml

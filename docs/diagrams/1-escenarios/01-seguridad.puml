@@ -1,0 +1,62 @@
+@startuml 01-seguridad
+!include ../_estilo.iuml
+title Vista de escenarios — Seguridad, auditoría y notificaciones
+left to right direction
+skinparam ranksep 90
+
+actor "Usuario del ERP" as Usuario
+
+rectangle "Seguridad" {
+  usecase "Iniciar sesión\n(POST /auth/login)" as Login
+  usecase "Validar credenciales\ny estado de la cuenta" as Validar
+  usecase "Bloquear cuenta 15 min\ntras 5 intentos fallidos" as Bloquear
+  usecase "Cerrar sesión\n(revoca el token)" as Logout
+  usecase "Consultar mi perfil\ny permisos (/auth/me)" as Me
+  usecase "Consultar notificaciones" as Notif
+  usecase "Marcar notificación\ncomo leída" as Leida
+  usecase "Consultar usuarios" as Usuarios
+  usecase "Crear usuario" as CrearU
+  usecase "Asignar roles a usuario" as RolesU
+  usecase "Activar / desactivar usuario\n(revoca sus sesiones)" as EstadoU
+  usecase "Consultar y crear roles" as Roles
+  usecase "Asignar permisos a un rol" as PermRol
+  usecase "Consultar y crear permisos" as Permisos
+  usecase "Consultar eventos\nde auditoría (filtros)" as Auditoria
+}
+
+actor "Administrador" as Admin
+actor "Auditor" as Auditor
+
+Usuario -- Login
+Usuario -- Logout
+Usuario -- Me
+Usuario -- Notif
+Login ..> Validar : <<include>>
+Login <.. Bloquear : <<extend>>\n[contraseña incorrecta]
+Notif <.. Leida : <<extend>>
+
+Usuarios -- Admin
+CrearU -- Admin
+RolesU -- Admin
+EstadoU -- Admin
+Roles -- Admin
+PermRol -- Admin
+Permisos -- Admin
+Auditoria -- Auditor
+
+' Maquetación: 5 columnas (actores izq | casos izq | incluidos | casos der | actores der).
+Validar -[hidden]- Usuarios
+Validar -[hidden]- CrearU
+Validar -[hidden]- RolesU
+Validar -[hidden]- EstadoU
+Validar -[hidden]- Roles
+Validar -[hidden]- PermRol
+Validar -[hidden]- Permisos
+Validar -[hidden]- Auditoria
+
+legend bottom
+  Administrador y Auditor son especializaciones de Usuario del ERP: también inician sesión y consultan notificaciones.
+  No se permite desactivar al último administrador activo. Un administrador solo delega permisos que posee.
+  La auditoría registra operaciones exitosas y accesos denegados; es de solo inserción.
+endlegend
+@enduml

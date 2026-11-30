@@ -1,0 +1,81 @@
+@startuml 02-gestion-maestra
+!include ../_estilo.iuml
+title Vista lógica — Gestión maestra (módulo maestros)
+
+class CategoriaProducto <<entidad>> {
+  codigo: String {único}
+  nombre: String
+  descripcion: String [0..1]
+  activa: Boolean
+}
+class Producto <<entidad>> {
+  sku: String {único}
+  nombre: String
+  descripcion: String [0..1]
+  unidadMedida: String
+  precioLista: Decimal(14,2)
+  costoReferencia: Decimal(14,2)
+  tasaImpuesto: Decimal(5,2)
+  puntoReorden: Decimal(14,3)
+  cantidadReorden: Decimal(14,3)
+  activo: Boolean
+}
+class Proveedor <<entidad>> {
+  codigo: String {único}
+  nombreRazonSocial: String
+  identificadorFiscal: String [0..1] {único}
+  contacto: String [0..1]
+  correo: String [0..1]
+  telefono: String [0..1]
+  direccion: String [0..1]
+  plazoCreditoDias: Short
+  activo: Boolean
+}
+class Cliente <<entidad>> {
+  codigo: String {único}
+  nombreRazonSocial: String
+  identificadorFiscal: String [0..1] {único}
+  correo: String [0..1]
+  telefono: String [0..1]
+  direccion: String [0..1]
+  limiteCredito: Decimal(14,2)
+  plazoCreditoDias: Short
+  activo: Boolean
+  --
+  actualizar(codigo: String, nombre: String, fiscal: String, correo: String, telefono: String, direccion: String, limite: BigDecimal, plazo: short)
+  cambiarEstado(activo: boolean)
+}
+class Almacen <<entidad>> {
+  codigo: String {único}
+  nombre: String
+  sede: String [0..1]
+  ubicacion: String [0..1]
+  activo: Boolean
+}
+class Departamento <<entidad>> {
+  codigo: String {único}
+  nombre: String
+  activo: Boolean
+}
+
+CategoriaProducto "*" --> "0..1" CategoriaProducto : categoriaPadre
+Producto "*" --> "1" CategoriaProducto
+Producto "*" --> "0..1" Proveedor : proveedorPrincipal
+
+Cliente -[hidden]right- Almacen
+Almacen -[hidden]right- Departamento
+note top of CategoriaProducto
+  Jerarquía sin ciclos: una categoría no
+  puede ser su propio ancestro (servicio).
+end note
+note bottom of Departamento
+  Ningún catálogo se elimina: se desactiva
+  y conserva la integridad del historial.
+end note
+
+legend bottom
+  «entidad» = entidad JPA · «tabla» = tabla accedida con JdbcTemplate · «función pura» = cálculo de dominio sin estado.
+  Las tablas tienen id bigint autogenerado (omitido) salvo las marcadas con {PK}. [0..1] = columna opcional. Las referencias a clases de otros módulos
+  se muestran como atributos tipados. Bajo ".." se listan restricciones de unicidad y triggers de integridad.
+endlegend
+@enduml

@@ -1,5 +1,9 @@
 package com.techsupply.erp_backend.compras.application;
+import com.techsupply.erp_backend.common.domain.FechaNegocio;
 
+import com.techsupply.erp_backend.common.infrastructure.GeneradorFolios;
+import com.techsupply.erp_backend.common.domain.TipoFolio;
+import java.time.Clock;
 import com.techsupply.erp_backend.audit.application.AuditAction;
 import com.techsupply.erp_backend.audit.application.AuditTrail;
 import com.techsupply.erp_backend.audit.application.AuditField;
@@ -42,11 +46,13 @@ public class RecepcionCompraService {
     private final IntegracionInventarioContableService accounting;
     public RecepcionCompraService(RecepcionCompraRepository receipts, OrdenCompraRepository orders, CatalogoParaCompras catalog,
             EntityManager em, JdbcTemplate jdbc, AuthenticatedUserProvider users, AuditTrail audit, InventarioService inventory,
-            IntegracionInventarioContableService accounting) {
+            IntegracionInventarioContableService accounting, GeneradorFolios folios, Clock clock) {
         this.receipts = receipts; this.orders = orders; this.catalog = catalog; this.em = em;
         this.jdbc = jdbc; this.users = users; this.audit = audit;
-        this.inventory = inventory; this.accounting = accounting;
+        this.inventory = inventory; this.accounting = accounting; this.folios = folios; this.clock = clock;
     }
+    private final GeneradorFolios folios;
+    private final Clock clock;
     public record Resultado(RecepcionCompraResponse recepcion, boolean creada) {}
 
     @Transactional @PreAuthorize("hasAuthority('COMPRAS_RECEPCIONES_REGISTRAR')")
@@ -68,13 +74,12 @@ public class RecepcionCompraService {
         var warehouse = catalog.almacenActivo(request.almacenId());
         Map<Long, DetalleOrdenCompra> orderLines = order.getDetalles().stream().collect(Collectors.toMap(DetalleOrdenCompra::getId, d -> d));
         for (Long id : ids) if (!orderLines.containsKey(id)) throw missing("Detalle de orden");
-        long seq = Objects.requireNonNull(jdbc.queryForObject("select nextval('recepcion_compra_folio_seq')", Long.class));
-        if (seq > 999999999999L) throw conflict("Secuencia de folios agotada");
+        String folio = folios.siguiente(TipoFolio.RECEPCION_COMPRA);
         Long actorId = users.currentUser().orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Autenticación requerida")).usuarioId();
         Usuario actor = em.find(Usuario.class, actorId);
         if (actor == null) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Autenticación requerida");
-        RecepcionCompra receipt = new RecepcionCompra("RC-" + String.format(Locale.ROOT, "%012d", seq), order, warehouse,
-            actor, key, Instant.now(), optional(request.referenciaExterna()));
+        RecepcionCompra receipt = new RecepcionCompra(folio, order, warehouse,
+            actor, key, clock.instant(), optional(request.referenciaExterna()));
         try {
             for (CrearRecepcionRequest.Linea line : request.detalles()) receipt.agregarDetalle(new DetalleRecepcion(
                 orderLines.get(line.detalleOrdenCompraId()), line.cantidadRecibida(), line.cantidadAceptada(),
@@ -127,14 +132,13 @@ public class RecepcionCompraService {
         }
         EstadoOrdenCompra previous = order.getEstado();
         order.registrarRecepcion(complete, anyAccepted);
-        Instant confirmedAt = Instant.now();
+        Instant confirmedAt = clock.instant();
         receipt.confirmar(confirmedAt);
         receipts.saveAndFlush(receipt);
         orders.saveAndFlush(order);
         if (receipt.getDetalles().stream().anyMatch(d -> d.getCantidadAceptada().signum() > 0)) {
             em.flush();
-            accounting.contabilizarRecepcion(id, java.time.LocalDate.ofInstant(confirmedAt,
-                java.time.ZoneId.of("America/Mexico_City")));
+            accounting.contabilizarRecepcion(id, FechaNegocio.de(confirmedAt));
         }
         audit.change(AuditAction.PURCHASE_RECEIPT_CONFIRMED, id, Set.of(AuditField.ESTADO), AuditState.PENDIENTE, AuditState.CONFIRMADA);
         if (order.getEstado() != previous) audit.change(AuditAction.PURCHASE_ORDER_RECEIPT_STATUS_CHANGED, order.getId(), Set.of(AuditField.ESTADO),

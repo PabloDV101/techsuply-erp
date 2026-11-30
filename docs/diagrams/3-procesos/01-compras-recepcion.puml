@@ -1,0 +1,45 @@
+@startuml 01-compras-recepcion
+!include ../_estilo.iuml
+title Vista de procesos — Compra y recepción de mercancía
+
+|Comprador|
+start
+:Crear orden de compra\n(proveedor, departamento, líneas);
+|Sistema|
+:Calcular totales por línea\ny guardar BORRADOR;
+|Comprador|
+:Enviar a aprobación;
+|Sistema|
+:Estado PENDIENTE_APROBACION;
+:Notificar a usuarios con\npermiso de aprobación;
+|Aprobador|
+:Revisar orden;
+if (¿Es quien creó la orden?) then (sí)
+  |Sistema|
+  :Rechazar: "El aprobador debe\nser distinto del creador";
+  stop
+else (no)
+  |Aprobador|
+  :Aprobar;
+endif
+|Comprador|
+:Marcar como enviada al proveedor;
+|Almacenista|
+repeat
+  :Registrar recepción\n(recibida = aceptada + rechazada);
+  :Confirmar recepción;
+  |Sistema|
+  if (¿Aceptado acumulado ≤ ordenado?) then (sí)
+    :Transacción única:\n• aumentar existencia y costo promedio\n• registrar movimiento de ENTRADA\n• asiento contable de inventario\n• actualizar estado de la orden\n• auditar;
+  else (no)
+    :Rechazar (409)\nsin cambios parciales;
+    stop
+  endif
+repeat while (¿Queda saldo pendiente?) is (sí) not (no)
+:Orden RECIBIDA;
+|Contador|
+:Registrar y validar factura\nde proveedor;
+|Sistema|
+:Asiento + cuenta por pagar;
+stop
+@enduml

@@ -1,5 +1,9 @@
 package com.techsupply.erp_backend.contabilidad.application;
 
+import com.techsupply.erp_backend.common.infrastructure.GeneradorFolios;
+import com.techsupply.erp_backend.common.domain.TipoFolio;
+import java.time.Clock;
+import com.techsupply.erp_backend.common.domain.Hashes;
 import com.techsupply.erp_backend.audit.application.AuditAction;
 import com.techsupply.erp_backend.audit.application.AuditField;
 import com.techsupply.erp_backend.audit.application.AuditTrail;
@@ -17,9 +21,6 @@ import jakarta.persistence.EntityManager;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.time.Instant;
-import java.security.MessageDigest;
-import java.nio.charset.StandardCharsets;
-import java.util.HexFormat;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -43,10 +44,13 @@ public class AsientoContableService {
 
     public AsientoContableService(AsientoContableRepository asientos, PartidaAsientoRepository partidas,
             CuentaContableRepository cuentas, PeriodoContableRepository periodos,
-            AuthenticatedUserProvider users, AuditTrail audit, JdbcTemplate db, EntityManager em) {
+            AuthenticatedUserProvider users, AuditTrail audit, JdbcTemplate db, EntityManager em,
+            GeneradorFolios folios, Clock clock) {
         this.asientos = asientos; this.partidas = partidas; this.cuentas = cuentas; this.periodos = periodos;
-        this.users = users; this.audit = audit; this.db = db; this.em = em;
+        this.users = users; this.audit = audit; this.db = db; this.em = em; this.folios = folios; this.clock = clock;
     }
+    private final GeneradorFolios folios;
+    private final Clock clock;
 
     @Transactional @PreAuthorize("hasAuthority('CONTABILIDAD_ASIENTOS_REGISTRAR')")
     public Creacion crear(AsientoContableCreateRequest request) {
@@ -138,8 +142,7 @@ public class AsientoContableService {
         }
         Long actor = users.currentUser().orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED,
             "Autenticación requerida")).usuarioId();
-        long consecutivo = db.queryForObject("select nextval('asiento_contable_folio_seq')", Long.class);
-        String folio = "AS-" + String.format(Locale.ROOT, "%010d", consecutivo);
+        String folio = folios.siguiente(TipoFolio.ASIENTO_CONTABLE);
         var asiento = asientos.save(new AsientoContable(folio, periodo.getId(), request.fechaContable(),
             request.descripcion(), key, actor, origenModulo, origenTipo, origenId));
         em.flush();
@@ -165,7 +168,7 @@ public class AsientoContableService {
         Long actor = actorId();
         var antes = asiento.getEstado();
         asiento.editar(request.fechaContable(), request.descripcion().trim());
-        asiento.registrarEdicion(request.motivo(), actor, Instant.now());
+        asiento.registrarEdicion(request.motivo(), actor, clock.instant());
         asientos.save(asiento);
         partidas.deleteByAsientoId(id);
         em.flush();
@@ -186,7 +189,7 @@ public class AsientoContableService {
         var asiento = asientos.bloquearPorId(id).orElseThrow(() -> noEncontrado("Asiento no encontrado"));
         requireDraft(asiento);
         Long actor = actorId();
-        asiento.cancelar(actor, Instant.now(), request.motivo());
+        asiento.cancelar(actor, clock.instant(), request.motivo());
         asientos.save(asiento);
         history(id, null, actor, "BORRADOR_CANCELADO", null, null, request.motivo());
         audit.change(AuditAction.ACCOUNTING_ENTRY_DRAFT_CANCELLED, id, Set.of(AuditField.ESTADO, AuditField.MOTIVO),
@@ -211,7 +214,7 @@ public class AsientoContableService {
         var lineas = partidas.findByAsientoIdOrderByNumeroLineaAsc(id);
         validarBalance(lineas);
         Long actor = actorId();
-        asiento.contabilizar(actor, Instant.now());
+        asiento.contabilizar(actor, clock.instant());
         asientos.save(asiento);
         history(id, null, actor, "CONTABILIZADO", null, null, null);
         audit.change(AuditAction.ACCOUNTING_ENTRY_POSTED, id, Set.of(AuditField.ESTADO), AuditState.BORRADOR, AuditState.CONTABILIZADO);
@@ -241,9 +244,8 @@ public class AsientoContableService {
             throw conflicto("La reversión de pagos a proveedores aún no está habilitada");
         if (original.getEstado() != EstadoAsientoContable.CONTABILIZADO) throw conflicto("Solo puede revertirse un asiento contabilizado");
         validarFecha(periodo, request.fechaContable());
-        Long actor = actorId(); Instant now = Instant.now();
-        long seq = db.queryForObject("select nextval('asiento_contable_folio_seq')", Long.class);
-        String folio = "AS-" + String.format(Locale.ROOT, "%010d", seq);
+        Long actor = actorId(); Instant now = clock.instant();
+        String folio = folios.siguiente(TipoFolio.ASIENTO_CONTABLE);
         var contra = AsientoContable.contraasiento(folio, periodo.getId(), request.fechaContable(),
             "Contraasiento de " + original.getFolio(), key, actor, id, request.motivo(), now);
         contra = asientos.save(contra); em.flush();
@@ -336,12 +338,10 @@ public class AsientoContableService {
     }
     private void history(Long id, Long result, Long actor, String action, String key, String hash, String reason) {
         db.update("insert into historial_asientos_contables(asiento_id,resultado_asiento_id,actor_usuario_id,accion,clave_idempotencia,huella_solicitud,motivo,registrado_en) values (?,?,?,?,?,?,?,?)",
-            id, result, actor, action, key, hash, reason, java.sql.Timestamp.from(Instant.now()));
+            id, result, actor, action, key, hash, reason, java.sql.Timestamp.from(clock.instant()));
     }
     private static String huella(Long id, java.time.LocalDate fecha, String motivo) {
-        try { return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
-            .digest((id + "|" + fecha + "|" + motivo.trim()).getBytes(StandardCharsets.UTF_8))); }
-        catch (Exception ex) { throw new IllegalStateException(ex); }
+        return Hashes.sha256Hex(id + "|" + fecha + "|" + motivo.trim());
     }
     private static ResponseStatusException noEncontrado(String mensaje) { return new ResponseStatusException(HttpStatus.NOT_FOUND, mensaje); }
     private static ResponseStatusException conflicto(String mensaje) { return new ResponseStatusException(HttpStatus.CONFLICT, mensaje); }

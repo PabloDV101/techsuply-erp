@@ -1,0 +1,89 @@
+@startuml 09-configuracion-clasificaciones
+!include ../_estilo.iuml
+title Vista lógica — Integración contable de inventario y clasificaciones para reportes
+
+class ConfiguracionCuentaInventario <<tabla>> {
+  concepto: ConceptoInventario {PK}
+  cuentaContable: CuentaContable
+  actualizadoPor: Usuario
+  actualizadoEn: Instant
+}
+class ClasificacionFlujoCuenta <<tabla>> {
+  cuentaContable: CuentaContable
+  clasificacion: ClasificacionFlujoCuenta_
+  fechaInicio: LocalDate
+  fechaFin: LocalDate
+  registradoPor: Usuario
+  registradoEn: Instant
+  anuladaEn: Instant [0..1]
+  anuladaPor: Usuario [0..1]
+  motivoAnulacion: String [0..1]
+  ..
+  «trigger» clasificacion_flujo_cuenta_historica
+}
+class ClasificacionFlujoPartida <<tabla>> {
+  partidaAsiento: PartidaAsiento
+  clasificacion: ClasificacionFlujoPartida_
+  registradoPor: Usuario
+  registradoEn: Instant
+  anuladaEn: Instant [0..1]
+  anuladaPor: Usuario [0..1]
+  motivoAnulacion: String [0..1]
+  ..
+  «trigger» clasificacion_flujo_partida_historica
+}
+class ClasificacionMargenCuenta <<tabla>> {
+  cuentaContable: CuentaContable
+  clasificacion: ClasificacionMargen
+  fechaInicio: LocalDate
+  fechaFin: LocalDate
+  registradoPor: Usuario
+  registradoEn: Instant
+  anuladaEn: Instant [0..1]
+  motivoAnulacion: String [0..1]
+  ..
+  «trigger» clasificacion_margen_inmutable
+}
+package "Enumeraciones" <<Frame>> {
+  enum ConceptoInventario {
+    INVENTARIO
+    MERCANCIA_RECIBIDA_NO_FACTURADA
+    COSTO_DE_VENTAS
+    AJUSTE_INVENTARIO_POSITIVO
+    AJUSTE_INVENTARIO_NEGATIVO
+  }
+  enum ClasificacionFlujoCuenta_ {
+    EFECTIVO
+    CAPITAL_TRABAJO
+    INVERSION
+    FINANCIACION
+    NO_MONETARIO
+    RESULTADO
+  }
+  enum ClasificacionFlujoPartida_ {
+    OPERACION
+    INVERSION
+    FINANCIACION
+    NO_MONETARIO
+  }
+  enum ClasificacionMargen {
+    INGRESO_OPERATIVO
+    COSTO_OPERATIVO
+    GASTO_OPERATIVO
+    NO_OPERATIVO
+  }
+}
+
+
+
+note bottom of ClasificacionFlujoCuenta
+  Vigencias sin traslape (exclusión por rango);
+  las clasificaciones no se editan, se anulan.
+end note
+
+legend bottom
+  «entidad» = entidad JPA · «tabla» = tabla accedida con JdbcTemplate · «función pura» = cálculo de dominio sin estado.
+  Las tablas tienen id bigint autogenerado (omitido) salvo las marcadas con {PK}. [0..1] = columna opcional. Las referencias a clases de otros módulos
+  se muestran como atributos tipados. Bajo ".." se listan restricciones de unicidad y triggers de integridad.
+endlegend
+@enduml
