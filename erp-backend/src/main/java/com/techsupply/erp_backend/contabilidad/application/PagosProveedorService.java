@@ -1,12 +1,14 @@
 package com.techsupply.erp_backend.contabilidad.application;
+import com.techsupply.erp_backend.common.domain.FechaNegocio;
 
+import com.techsupply.erp_backend.common.infrastructure.GeneradorFolios;
+import com.techsupply.erp_backend.common.domain.TipoFolio;
+import com.techsupply.erp_backend.common.domain.Hashes;
 import com.techsupply.erp_backend.audit.application.*;
 import com.techsupply.erp_backend.contabilidad.application.dto.*;
 import com.techsupply.erp_backend.contabilidad.application.dto.PagoProveedorRequests.*;
 import com.techsupply.erp_backend.security.application.AuthenticatedUserProvider;
 import java.math.BigDecimal;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
 import java.time.*;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
@@ -21,9 +23,12 @@ import org.springframework.web.server.ResponseStatusException;
 public class PagosProveedorService {
     private final JdbcTemplate db; private final AsientoContableService entries;
     private final AuthenticatedUserProvider users; private final AuditTrail audit;
-    public PagosProveedorService(JdbcTemplate db, AsientoContableService entries, AuthenticatedUserProvider users, AuditTrail audit) {
-        this.db=db; this.entries=entries; this.users=users; this.audit=audit;
+    public PagosProveedorService(JdbcTemplate db, AsientoContableService entries, AuthenticatedUserProvider users, AuditTrail audit,
+            GeneradorFolios folios, java.time.Clock clock) {
+        this.db=db; this.entries=entries; this.users=users; this.audit=audit; this.folios=folios; this.clock=clock;
     }
+    private final java.time.Clock clock;
+    private final GeneradorFolios folios;
     @Transactional @PreAuthorize("hasAuthority('CONTABILIDAD_PAGOS_PROVEEDOR_REGISTRAR')")
     public PagoProveedorResponse registrar(Registrar r) {
         String key=r.claveIdempotencia().trim(); db.queryForObject("select 1 from pg_advisory_xact_lock(hashtextextended(?,812200))",Integer.class,key);
@@ -32,8 +37,8 @@ public class PagosProveedorService {
         if(!old.isEmpty()) { var p=old.getFirst();
             if (((Number)p.get("proveedor_id")).longValue()!=r.proveedorId() || ((BigDecimal)p.get("monto")).compareTo(r.monto())!=0 || !p.get("medio").equals(r.medio()) || !Objects.equals(p.get("referencia"),ref) || !((java.sql.Timestamp)p.get("fecha_pago")).toInstant().equals(date)) throw conflict("Clave utilizada con otros datos");
             return read(((Number)p.get("id")).longValue()); }
-        long seq=db.queryForObject("select nextval('pago_proveedor_folio_seq')",Long.class);
-        Long id=db.queryForObject("insert into pagos_proveedor(folio,proveedor_id,fecha_pago,monto,medio,referencia,clave_idempotencia,estado,registrado_por_usuario_id) values (?,?,?,?,?,?,?,'REGISTRADO',?) returning id",Long.class,"PP-"+String.format(Locale.ROOT,"%010d",seq),r.proveedorId(),java.sql.Timestamp.from(date),r.monto(),r.medio(),ref,key,actor());
+        String folio=folios.siguiente(TipoFolio.PAGO_PROVEEDOR);
+        Long id=db.queryForObject("insert into pagos_proveedor(folio,proveedor_id,fecha_pago,monto,medio,referencia,clave_idempotencia,estado,registrado_por_usuario_id) values (?,?,?,?,?,?,?,'REGISTRADO',?) returning id",Long.class,folio,r.proveedorId(),java.sql.Timestamp.from(date),r.monto(),r.medio(),ref,key,actor());
         audit.change(AuditAction.ACCOUNTING_SUPPLIER_PAYMENT_CREATED,id); return read(id);
     }
     @Transactional(readOnly=true) @PreAuthorize("hasAuthority('CONTABILIDAD_PAGOS_PROVEEDOR_LEER')")
@@ -70,7 +75,7 @@ public class PagosProveedorService {
             String key="PAGO-"+id+"-"+a.cuentaPorPagarId();
             db.update("insert into aplicaciones_pago_proveedor(pago_proveedor_id,cuenta_por_pagar_id,monto_aplicado,aplicado_por_usuario_id,clave_idempotencia,huella_solicitud) values (?,?,?,?,?,?)",id,a.cuentaPorPagarId(),a.monto(),actor,key,hash(key+"|"+a.monto().stripTrailingZeros().toPlainString()));
         }
-        LocalDate date=LocalDate.now(ZoneId.of("America/Mexico_City"));
+        LocalDate date=FechaNegocio.hoy(clock);
         long period=one("select id from periodos_contables where estado='ABIERTO' and fecha_inicio<=? and fecha_fin>=?",date,date);
         long funds=one("select cuenta_fondos_id from configuracion_cuenta_pago_proveedor where id=1");
         requireAccount(funds,"ACTIVO","DEUDORA");
@@ -97,5 +102,5 @@ public class PagosProveedorService {
     private long actor() { return users.currentUser().orElseThrow(()->new ResponseStatusException(HttpStatus.UNAUTHORIZED)).usuarioId(); }
     private static ResponseStatusException conflict(String text) { return new ResponseStatusException(HttpStatus.CONFLICT,text); }
     private static ResponseStatusException missing() { return new ResponseStatusException(HttpStatus.NOT_FOUND,"Pago no encontrado"); }
-    private static String hash(String v) { try { return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(v.getBytes(StandardCharsets.UTF_8))); } catch(Exception e) { throw new IllegalStateException(e); } }
+    private static String hash(String v) { return Hashes.sha256Hex(v); }
 }

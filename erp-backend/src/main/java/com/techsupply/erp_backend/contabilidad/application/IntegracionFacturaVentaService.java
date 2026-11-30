@@ -1,12 +1,12 @@
 package com.techsupply.erp_backend.contabilidad.application;
 
+import java.time.Clock;
 import com.techsupply.erp_backend.audit.application.*;
 import com.techsupply.erp_backend.common.api.PageRequests;
 import com.techsupply.erp_backend.common.api.PageResponse;
 import com.techsupply.erp_backend.contabilidad.application.dto.*;
 import com.techsupply.erp_backend.security.application.AuthenticatedUserProvider;
 import java.sql.Timestamp;
-import java.time.Instant;
 import java.time.LocalDate;
 import java.util.*;
 import org.springframework.http.HttpStatus;
@@ -26,16 +26,17 @@ public class IntegracionFacturaVentaService {
     private final RegistrarFalloIntegracionFacturaVenta failureRecorder;
 
     public IntegracionFacturaVentaService(JdbcTemplate db, AuthenticatedUserProvider users, AuditTrail audit,
-            ProcesadorFacturaVentaContable processor, RegistrarFalloIntegracionFacturaVenta failureRecorder) {
+            ProcesadorFacturaVentaContable processor, RegistrarFalloIntegracionFacturaVenta failureRecorder, Clock clock) {
         this.db = db; this.users = users; this.audit = audit;
-        this.processor = processor; this.failureRecorder = failureRecorder;
+        this.processor = processor; this.failureRecorder = failureRecorder; this.clock = clock;
     }
+    private final Clock clock;
 
     /** Called by invoice emission inside the same transaction, so no issued invoice loses its durable signal. */
     @Transactional
     public void registrarEmision(Long facturaVentaId) {
         db.update("insert into integracion_factura_venta_contabilidad(factura_venta_id,emitida_en) values (?,?)",
-            facturaVentaId, Timestamp.from(Instant.now()));
+            facturaVentaId, Timestamp.from(clock.instant()));
         audit.change(AuditAction.ACCOUNTING_SALES_INVOICE_QUEUED, facturaVentaId,
             Set.of(AuditField.ESTADO), null, AuditState.PENDIENTE);
     }
@@ -120,7 +121,7 @@ public class IntegracionFacturaVentaService {
 
     private void guardarCuenta(String concepto, Long cuenta, Long actor) {
         db.update("insert into configuracion_cuentas_factura_venta(concepto,cuenta_contable_id,actualizado_por_usuario_id,actualizado_en) values (?,?,?,?)",
-            concepto, cuenta, actor, Timestamp.from(Instant.now()));
+            concepto, cuenta, actor, Timestamp.from(clock.instant()));
     }
 
     private static void validarCuenta(List<CuentaConfig> rows, Long id, String type, String nature) {

@@ -1,11 +1,13 @@
 package com.techsupply.erp_backend.contabilidad.application;
 
+import com.techsupply.erp_backend.common.infrastructure.GeneradorFolios;
+import com.techsupply.erp_backend.common.domain.TipoFolio;
+import java.time.Clock;
+import com.techsupply.erp_backend.common.domain.Hashes;
 import com.techsupply.erp_backend.audit.application.*;
 import com.techsupply.erp_backend.contabilidad.application.dto.*;
 import com.techsupply.erp_backend.security.application.AuthenticatedUserProvider;
 import java.math.BigDecimal;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
@@ -26,7 +28,11 @@ public class CobrosClientesService {
     private final AuthenticatedUserProvider users;
 
     public CobrosClientesService(JdbcTemplate db, AsientoContableService entries, AuditTrail audit,
-            AuthenticatedUserProvider users) { this.db=db; this.entries=entries; this.audit=audit; this.users=users; }
+            AuthenticatedUserProvider users, GeneradorFolios folios, Clock clock) {
+        this.db=db; this.entries=entries; this.audit=audit; this.users=users; this.folios=folios; this.clock=clock;
+    }
+    private final GeneradorFolios folios;
+    private final Clock clock;
 
     @Transactional
     @PreAuthorize("hasAuthority('CONTABILIDAD_COBROS_REGISTRAR')")
@@ -41,9 +47,9 @@ public class CobrosClientesService {
                     || !Objects.equals(p[5],trim(request.referencia()))) throw conflict("La clave de idempotencia ya se usó con otros datos");
             return obtener(((Number)p[0]).longValue());
         }
-        long actor=actor(); long seq=db.queryForObject("select nextval('cobro_cliente_folio_seq')",Long.class);
+        long actor=actor(); String folio=folios.siguiente(TipoFolio.COBRO_CLIENTE);
         long id=db.queryForObject("insert into cobros_clientes(folio,cliente_id,fecha,monto,medio,referencia,registrado_por_usuario_id,clave_idempotencia,estado) values (?,?,?,?,?,?,?,?,'REGISTRADO') returning id",
-            Long.class,"CB-"+String.format(Locale.ROOT,"%010d",seq),request.clienteId(),java.sql.Timestamp.from(receiptTime),request.monto(),request.medio(),trim(request.referencia()),actor,key);
+            Long.class,folio,request.clienteId(),java.sql.Timestamp.from(receiptTime),request.monto(),request.medio(),trim(request.referencia()),actor,key);
         audit.change(AuditAction.ACCOUNTING_CUSTOMER_RECEIPT_CREATED,id,Set.of(AuditField.ESTADO),null,AuditState.PENDIENTE);
         return obtener(id);
     }
@@ -65,7 +71,7 @@ public class CobrosClientesService {
             new PartidaAsientoCreateRequest(config.advanceId(),BigDecimal.ZERO,receipt.monto(),"Anticipo de cliente " + receipt.folio()));
         var created=entries.crearDesdeOrigen(new AsientoContableCreateRequest(period,request.fechaContable(),
             "Confirmación de cobro " + receipt.folio(),"COBRO-CONFIRMAR-"+id,lines),"CONTABILIDAD","COBRO_CLIENTE",id);
-        var posted=entries.contabilizar(created.asiento().id()); long actor=actor(); Instant now=Instant.now();
+        var posted=entries.contabilizar(created.asiento().id()); long actor=actor(); Instant now=clock.instant();
         int changed=db.update("update cobros_clientes set estado='CONFIRMADO',asiento_contable_id=?,fecha_contable=?,confirmado_por_usuario_id=?,confirmado_en=? where id=? and estado='REGISTRADO'",
             posted.id(),request.fechaContable(),actor,java.sql.Timestamp.from(now),id);
         if(changed!=1) throw conflict("El cobro cambió durante la confirmación");
@@ -129,7 +135,7 @@ public class CobrosClientesService {
         if(request.cuentaFondosId()==invoiceReceivableAccount() || request.cuentaAnticiposId()==invoiceReceivableAccount())
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Fondos y anticipos deben ser distintos de CxC");
         long actor=actor(); db.update("insert into configuracion_cuentas_cobro(medio,cuenta_fondos_id,cuenta_anticipos_id,actualizado_por_usuario_id,actualizado_en) values (?,?,?,?,?) on conflict(medio) do update set cuenta_fondos_id=excluded.cuenta_fondos_id,cuenta_anticipos_id=excluded.cuenta_anticipos_id,actualizado_por_usuario_id=excluded.actualizado_por_usuario_id,actualizado_en=excluded.actualizado_en",
-            request.medio(),request.cuentaFondosId(),request.cuentaAnticiposId(),actor,java.sql.Timestamp.from(Instant.now()));
+            request.medio(),request.cuentaFondosId(),request.cuentaAnticiposId(),actor,java.sql.Timestamp.from(clock.instant()));
         audit.change(AuditAction.ACCOUNTING_CUSTOMER_RECEIPT_CONFIGURED,1L,Set.of(AuditField.CUENTAS_CONTABLES),null,null); return configuracion();
     }
 
@@ -148,7 +154,7 @@ public class CobrosClientesService {
     private void lockKey(String key){db.queryForObject("select 1 from pg_advisory_xact_lock(hashtextextended(?,6182050))",Integer.class,key);}
     private void lockBusiness(){db.execute("select pg_advisory_xact_lock(141474,41011)");}
     private long actor(){return users.currentUser().orElseThrow(()->new ResponseStatusException(HttpStatus.UNAUTHORIZED,"Autenticación requerida")).usuarioId();}
-    private static String hash(String value){try{return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8)));}catch(Exception e){throw new IllegalStateException(e);}}
+    private static String hash(String value){ return Hashes.sha256Hex(value); }
     private static String trim(String s){return s==null||s.isBlank()?null:s.trim();}
     private static ResponseStatusException conflict(String text){return new ResponseStatusException(HttpStatus.CONFLICT,text);}
     private record Config(long fundsId,long advanceId){}

@@ -1,5 +1,7 @@
 package com.techsupply.erp_backend.ventas.application;
 
+import com.techsupply.erp_backend.common.infrastructure.GeneradorFolios;
+import com.techsupply.erp_backend.common.domain.TipoFolio;
 import com.techsupply.erp_backend.audit.application.*;
 import com.techsupply.erp_backend.common.api.*;
 import com.techsupply.erp_backend.contabilidad.application.IntegracionFacturaVentaService;
@@ -30,10 +32,12 @@ public class FacturaService {
     private final AuthenticatedUserProvider users;
     private final AuditTrail audit;
     private final Clock clock;
+    private final GeneradorFolios folios;
     private final IntegracionFacturaVentaService accountingIntegration;
     public FacturaService(FacturaVentaRepository facturas,DetalleFacturaVentaRepository detalles,PedidoVentaRepository pedidos,
             DetallePedidoRepository lineasPedido,JdbcTemplate db,AuthenticatedUserProvider users,AuditTrail audit,Clock clock,
-            IntegracionFacturaVentaService accountingIntegration) {
+            IntegracionFacturaVentaService accountingIntegration,GeneradorFolios folios) {
+        this.folios=folios;
         this.facturas=facturas;this.detalles=detalles;this.pedidos=pedidos;this.lineasPedido=lineasPedido;
         this.db=db;this.users=users;this.audit=audit;this.clock=clock;this.accountingIntegration=accountingIntegration;
     }
@@ -67,9 +71,7 @@ public class FacturaService {
         catch(IllegalArgumentException ex){throw conflict("Condiciones comerciales incompatibles");}
         if(totals.subtotal().compareTo(order.getSubtotal())!=0 || totals.impuestos().compareTo(order.getImpuestos())!=0 || totals.total().compareTo(order.getTotal())!=0)
             throw conflict("Totales comerciales incompatibles");
-        long seq=Objects.requireNonNull(db.queryForObject("select nextval('factura_venta_folio_seq')",Long.class));
-        if(seq>999999999999L) throw conflict("Secuencia de folios agotada");
-        var invoice=facturas.save(new FacturaVenta("FAC-"+String.format(Locale.ROOT,"%012d",seq),order,actor,VigenciaCotizacion.fechaNegocio(clock.instant()),key));
+        var invoice=facturas.save(new FacturaVenta(folios.siguiente(TipoFolio.FACTURA_VENTA),order,actor,VigenciaCotizacion.fechaNegocio(clock.instant()),key));
         for(var line:lines) detalles.save(new DetalleFacturaVenta(invoice.getId(),line,CalculoCotizacion.calcular(List.of(line.lineaComercial()))));
         facturas.flush();
         invoice.emitir();facturas.flush();

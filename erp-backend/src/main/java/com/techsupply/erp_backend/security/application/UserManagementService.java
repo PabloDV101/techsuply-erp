@@ -1,10 +1,10 @@
 package com.techsupply.erp_backend.security.application;
 
+import java.time.Clock;
 import com.techsupply.erp_backend.audit.application.AuditAction;
 import com.techsupply.erp_backend.audit.application.AuditField;
 import com.techsupply.erp_backend.audit.application.AuditState;
 import com.techsupply.erp_backend.audit.application.AuditTrail;
-import com.techsupply.erp_backend.security.application.dto.ActualizarEstadoUsuarioRequest;
 import com.techsupply.erp_backend.security.application.dto.CrearUsuarioRequest;
 import com.techsupply.erp_backend.security.application.dto.CrearRolRequest;
 import com.techsupply.erp_backend.security.application.dto.CrearPermisoRequest;
@@ -20,7 +20,6 @@ import com.techsupply.erp_backend.security.infrastructure.persistence.PermisoRep
 import com.techsupply.erp_backend.security.infrastructure.persistence.RolRepository;
 import com.techsupply.erp_backend.security.infrastructure.persistence.TokenSesionRepository;
 import com.techsupply.erp_backend.security.infrastructure.persistence.UsuarioRepository;
-import java.time.Instant;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -41,10 +40,12 @@ public class UserManagementService {
     private final AuthenticatedUserProvider authenticatedUserProvider;
     private final PasswordEncoder passwordEncoder;
     private final AuditTrail auditTrail;
+    private final Clock clock;
 
     public UserManagementService(UsuarioRepository usuarioRepository, RolRepository rolRepository,
                                  PermisoRepository permisoRepository, TokenSesionRepository tokenSesionRepository, PasswordEncoder passwordEncoder,
-                                 AuthenticatedUserProvider authenticatedUserProvider, AuditTrail auditTrail) {
+                                 AuthenticatedUserProvider authenticatedUserProvider, AuditTrail auditTrail, Clock clock) {
+        this.clock = clock;
         this.usuarioRepository = usuarioRepository;
         this.rolRepository = rolRepository;
         this.permisoRepository = permisoRepository;
@@ -96,7 +97,7 @@ public class UserManagementService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "No se puede desactivar al último administrador activo");
         }
         usuario.setActivo(activo);
-        if (!activo) tokenSesionRepository.revocarSesionesActivasDeUsuario(id, Instant.now());
+        if (!activo) tokenSesionRepository.revocarSesionesActivasDeUsuario(id, clock.instant());
         Usuario guardado = usuarioRepository.save(usuario);
         if (anterior != activo) auditTrail.change(AuditAction.USER_STATUS_CHANGED, id, Set.of(AuditField.ACTIVO),
             anterior ? AuditState.ACTIVO : AuditState.INACTIVO, activo ? AuditState.ACTIVO : AuditState.INACTIVO);
@@ -117,7 +118,7 @@ public class UserManagementService {
         usuario.setRoles(nuevosRoles);
         Usuario guardado = usuarioRepository.saveAndFlush(usuario);
         registrarAsignadorDeRoles(guardado.getId());
-        tokenSesionRepository.revocarSesionesActivasDeUsuario(id, Instant.now());
+        tokenSesionRepository.revocarSesionesActivasDeUsuario(id, clock.instant());
         if (!anteriores.equals(nuevosRoles.stream().map(Rol::getId).collect(Collectors.toSet())))
             auditTrail.change(AuditAction.USER_ROLES_REPLACED, id, Set.of(AuditField.ROLES), null, null);
         return AuthService.usuarioResponse(guardado);
@@ -221,12 +222,9 @@ public class UserManagementService {
     private void registrarAsignadorDeRoles(Long usuarioId) {
         AuthenticatedActor actor = authenticatedUserProvider.currentUser()
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Autenticación requerida"));
-        usuarioRepository.registrarAsignadorDeRoles(usuarioId, actor.usuarioId(), Instant.now());
+        usuarioRepository.registrarAsignadorDeRoles(usuarioId, actor.usuarioId(), clock.instant());
     }
 
-    private Usuario buscarUsuario(Long id) {
-        return usuarioRepository.findById(id).orElseThrow(this::usuarioNoEncontrado);
-    }
 
     private ResponseStatusException usuarioNoEncontrado() {
         return new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario no encontrado");

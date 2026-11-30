@@ -1,5 +1,6 @@
 package com.techsupply.erp_backend.contabilidad.application;
 
+import java.time.Clock;
 import com.techsupply.erp_backend.audit.application.*;
 import com.techsupply.erp_backend.contabilidad.application.dto.*;
 import com.techsupply.erp_backend.security.application.AuthenticatedUserProvider;
@@ -23,9 +24,10 @@ public class ProcesadorFacturaVentaContable {
     private final AuthenticatedUserProvider users;
 
     public ProcesadorFacturaVentaContable(JdbcTemplate db, AsientoContableService entries, AuditTrail audit,
-            AuthenticatedUserProvider users) {
-        this.db = db; this.entries = entries; this.audit = audit; this.users = users;
+            AuthenticatedUserProvider users, Clock clock) {
+        this.db = db; this.entries = entries; this.audit = audit; this.users = users; this.clock = clock;
     }
+    private final Clock clock;
 
     @Transactional
     public IntegracionFacturaVentaResponse procesar(Long facturaId, LocalDate requestedDate) {
@@ -78,7 +80,7 @@ public class ProcesadorFacturaVentaContable {
             "Factura de venta " + invoice.folio(), "VENTAS-FACTURA-" + facturaId, lines),
             "VENTAS", "FACTURA_VENTA", facturaId);
         var posted = entries.contabilizar(creation.asiento().id());
-        Instant now = Instant.now();
+        Instant now = clock.instant();
         long actor = users.currentUser().orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED,
             "Autenticación requerida")).usuarioId();
         int changed = db.update("""

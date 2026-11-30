@@ -1,5 +1,8 @@
 package com.techsupply.erp_backend.ventas.application;
+import com.techsupply.erp_backend.common.domain.FechaNegocio;
 
+import com.techsupply.erp_backend.common.infrastructure.GeneradorFolios;
+import com.techsupply.erp_backend.common.domain.TipoFolio;
 import com.techsupply.erp_backend.audit.application.AuditAction;
 import com.techsupply.erp_backend.audit.application.AuditTrail;
 import com.techsupply.erp_backend.audit.application.AuditField;
@@ -37,12 +40,15 @@ public class DespachoService {
     private final AuthenticatedUserProvider users;
     private final AuditTrail audit;
     private final Clock clock;
+    private final GeneradorFolios folios;
     private final InventarioService inventario;
     private final EntityManager entityManager;
     private final IntegracionInventarioContableService accounting;
     public DespachoService(DespachoRepository despachos, DetalleDespachoRepository detalles, PedidoVentaRepository pedidos,
             DetallePedidoRepository lineasPedido, JdbcTemplate db, AuthenticatedUserProvider users, AuditTrail audit, Clock clock,
-            InventarioService inventario, EntityManager entityManager, IntegracionInventarioContableService accounting) {
+            InventarioService inventario, EntityManager entityManager, IntegracionInventarioContableService accounting,
+            GeneradorFolios folios) {
+        this.folios=folios;
         this.despachos=despachos; this.detalles=detalles; this.pedidos=pedidos; this.lineasPedido=lineasPedido;
         this.db=db; this.users=users; this.audit=audit; this.clock=clock;
         this.inventario=inventario; this.entityManager=entityManager; this.accounting=accounting;
@@ -67,9 +73,7 @@ public class DespachoService {
             throw conflict("El pedido debe estar confirmado o parcialmente despachado");
         var byId=lineasPedido.findByPedidoIdOrderByIdAsc(pedido.getId()).stream().collect(Collectors.toMap(DetallePedido::getId,x->x));
         validarLineas(request,byId);
-        long seq=Objects.requireNonNull(db.queryForObject("select nextval('despacho_folio_seq')",Long.class));
-        if(seq>999999999999L) throw conflict("Secuencia de folios agotada");
-        Despacho dispatch=despachos.save(new Despacho("DES-"+String.format(Locale.ROOT,"%012d",seq),pedido.getId(),pedido.getAlmacenId(),actor,clock.instant(),key));
+        Despacho dispatch=despachos.save(new Despacho(folios.siguiente(TipoFolio.DESPACHO),pedido.getId(),pedido.getAlmacenId(),actor,clock.instant(),key));
         for(var line:request.detalles()) detalles.save(new DetalleDespacho(dispatch.getId(),line.detallePedidoId(),line.cantidad()));
         despachos.flush();
         audit.change(AuditAction.SALES_DISPATCH_CREATED,dispatch.getId());
@@ -130,7 +134,7 @@ public class DespachoService {
         despacho.confirmar();
         pedidos.flush();
         despachos.flush();
-        accounting.contabilizarDespacho(id, java.time.LocalDate.now(clock.withZone(java.time.ZoneId.of("America/Mexico_City"))));
+        accounting.contabilizarDespacho(id, FechaNegocio.hoy(clock));
         audit.change(AuditAction.SALES_DISPATCH_CONFIRMED,id);
         return response(despacho,lines);
     }

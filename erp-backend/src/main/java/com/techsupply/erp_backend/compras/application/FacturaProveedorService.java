@@ -1,5 +1,8 @@
 package com.techsupply.erp_backend.compras.application;
+import com.techsupply.erp_backend.common.domain.FechaNegocio;
 
+import com.techsupply.erp_backend.common.infrastructure.GeneradorFolios;
+import com.techsupply.erp_backend.common.domain.TipoFolio;
 import com.techsupply.erp_backend.audit.application.AuditAction;
 import com.techsupply.erp_backend.audit.application.AuditTrail;
 import com.techsupply.erp_backend.common.api.PageRequests;
@@ -12,7 +15,6 @@ import com.techsupply.erp_backend.security.application.AuthenticatedUserProvider
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
-import java.time.ZoneId;
 import java.util.*;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -24,31 +26,31 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class FacturaProveedorService {
-    private static final ZoneId ZONE = ZoneId.of("America/Mexico_City");
     private final JdbcTemplate db;
     private final AuthenticatedUserProvider users;
     private final AuditTrail audit;
     private final AsientoContableService entries;
 
     public FacturaProveedorService(JdbcTemplate db, AuthenticatedUserProvider users,
-            AuditTrail audit, AsientoContableService entries) {
-        this.db=db; this.users=users; this.audit=audit; this.entries=entries;
+            AuditTrail audit, AsientoContableService entries, GeneradorFolios folios, java.time.Clock clock) {
+        this.db=db; this.users=users; this.audit=audit; this.entries=entries; this.folios=folios; this.clock=clock;
     }
+    private final java.time.Clock clock;
+    private final GeneradorFolios folios;
 
     @Transactional @PreAuthorize("hasAuthority('COMPRAS_FACTURAS_PROVEEDOR_REGISTRAR')")
     public FacturaProveedorResponse registrar(FacturaProveedorWriteRequest request) {
         validateRequest(request);
         Order order = order(request.ordenCompraId());
         Prepared prepared = prepare(request, order.id());
-        long sequence = db.queryForObject("select nextval('factura_proveedor_folio_seq')", Long.class);
-        if (sequence > 999999999999L) throw conflict("Secuencia de facturas agotada");
+        String folio = folios.siguiente(TipoFolio.FACTURA_PROVEEDOR);
         long id;
         try {
             id = db.queryForObject("""
                 insert into facturas_proveedor(folio_interno,proveedor_id,orden_compra_id,numero_factura_proveedor,
                 fecha_emision,fecha_vencimiento,subtotal,impuestos,total,registrada_por_usuario_id)
                 values (?,?,?,?,?,?,?,?,?,?) returning id
-                """, Long.class, "FP-" + String.format(Locale.ROOT,"%012d",sequence), order.supplierId(), order.id(),
+                """, Long.class, folio, order.supplierId(), order.id(),
                 request.numeroFacturaProveedor().trim(), request.fechaEmision(), request.fechaVencimiento(),
                 prepared.totals().subtotal(), prepared.totals().impuestos(), prepared.totals().total(), actor());
         } catch (DataIntegrityViolationException ex) { throw conflict("Ya existe factura para la orden o número del proveedor"); }
@@ -143,7 +145,7 @@ public class FacturaProveedorService {
         }
         if (accrued.compareTo(invoice.subtotal())!=0 || invoice.total().compareTo(order.total())!=0)
             throw conflict("Factura no concilia con recepción y orden");
-        LocalDate date=LocalDate.now(ZONE);
+        LocalDate date=FechaNegocio.hoy(clock);
         Long period=db.query("select id from periodos_contables where estado='ABIERTO' and fecha_inicio<=? and fecha_fin>=?",
             (rs,n)->rs.getLong(1),date,date).stream().findFirst().orElseThrow(()->conflict("Falta periodo contable abierto"));
         Map<String,Long> accounts=accounts();

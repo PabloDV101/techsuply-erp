@@ -1,5 +1,9 @@
 package com.techsupply.erp_backend.compras.application;
 
+import com.techsupply.erp_backend.common.infrastructure.GeneradorFolios;
+import com.techsupply.erp_backend.notifications.application.AvisosAprobacion;
+import com.techsupply.erp_backend.common.domain.TipoFolio;
+import java.time.Clock;
 import com.techsupply.erp_backend.audit.application.*;
 import com.techsupply.erp_backend.common.api.*;
 import com.techsupply.erp_backend.compras.application.dto.*;
@@ -11,7 +15,6 @@ import com.techsupply.erp_backend.security.application.AuthenticatedUserProvider
 import com.techsupply.erp_backend.security.domain.model.Usuario;
 import jakarta.persistence.EntityManager;
 import java.math.BigDecimal;
-import java.time.Instant;
 import java.util.*;
 import java.util.stream.Collectors;
 import org.springframework.data.jpa.domain.Specification;
@@ -33,10 +36,15 @@ public class OrdenCompraService {
     private final NamedParameterJdbcTemplate namedJdbc;
     private final CatalogoParaCompras catalog;
     public OrdenCompraService(OrdenCompraRepository orders, EntityManager em, AuthenticatedUserProvider users,
-            AuditTrail audit, JdbcTemplate jdbc, NamedParameterJdbcTemplate namedJdbc, CatalogoParaCompras catalog) {
+            AuditTrail audit, JdbcTemplate jdbc, NamedParameterJdbcTemplate namedJdbc, CatalogoParaCompras catalog,
+            GeneradorFolios folios, Clock clock, AvisosAprobacion avisos) {
+        this.avisos = avisos;
         this.orders = orders; this.em = em; this.users = users; this.audit = audit; this.jdbc = jdbc; this.namedJdbc = namedJdbc;
-        this.catalog = catalog;
+        this.catalog = catalog; this.folios = folios; this.clock = clock;
     }
+    private final GeneradorFolios folios;
+    private final AvisosAprobacion avisos;
+    private final Clock clock;
 
     @Transactional
     @PreAuthorize("hasAuthority('COMPRAS_ORDENES_ADMIN')")
@@ -49,10 +57,8 @@ public class OrdenCompraService {
         for (Long id : ids.stream().sorted().toList()) {
             products.put(id, catalog.productoActivo(id));
         }
-        long sequence = Objects.requireNonNull(jdbc.queryForObject("select nextval('orden_compra_folio_seq')", Long.class));
-        if (sequence > 999999999999L) throw conflict("Secuencia de folios agotada");
-        String folio = "OC-" + String.format(Locale.ROOT, "%012d", sequence);
-        OrdenCompra order = new OrdenCompra(folio, supplier, department, actor(), Instant.now(), request.observaciones());
+        String folio = folios.siguiente(TipoFolio.ORDEN_COMPRA);
+        OrdenCompra order = new OrdenCompra(folio, supplier, department, actor(), clock.instant(), request.observaciones());
         try {
             for (CrearOrdenRequest.Linea line : request.detalles()) order.agregarDetalle(new DetalleOrdenCompra(
                 products.get(line.productoId()), line.cantidad(), line.precioUnitario(), line.descuentoPct(), line.tasaImpuesto()));
@@ -93,16 +99,23 @@ public class OrdenCompraService {
     }
 
     @Transactional @PreAuthorize("hasAuthority('COMPRAS_ORDENES_ADMIN')")
-    public OrdenCompraResponse enviarAprobacion(Long id) { return transition(id, AuditAction.PURCHASE_ORDER_SUBMITTED, OrdenCompra::enviarAprobacion); }
+    public OrdenCompraResponse enviarAprobacion(Long id) {
+        OrdenCompraResponse result = transition(id, AuditAction.PURCHASE_ORDER_SUBMITTED, OrdenCompra::enviarAprobacion);
+        avisos.aprobacionPendiente("COMPRAS", "ORDEN_COMPRA", id, "COMPRAS_ORDENES_APROBAR");
+        return result;
+    }
     @Transactional @PreAuthorize("hasAuthority('COMPRAS_ORDENES_APROBAR')")
-    public OrdenCompraResponse aprobar(Long id) { return transition(id, AuditAction.PURCHASE_ORDER_APPROVED, o -> o.aprobar(actor(), Instant.now())); }
+    public OrdenCompraResponse aprobar(Long id) { return transition(id, AuditAction.PURCHASE_ORDER_APPROVED, o -> o.aprobar(actor(), clock.instant())); }
     @Transactional @PreAuthorize("hasAuthority('COMPRAS_ORDENES_ADMIN')")
     public OrdenCompraResponse enviar(Long id) { return transition(id, AuditAction.PURCHASE_ORDER_SENT, OrdenCompra::registrarEnvio); }
 
     private OrdenCompraResponse transition(Long id, AuditAction action, java.util.function.Consumer<OrdenCompra> change) {
         OrdenCompra order = orders.bloquearPorId(id).orElseThrow(() -> missing("Orden"));
         try { change.accept(order); }
-        catch (IllegalArgumentException | IllegalStateException ex) { throw conflict("Transición de orden no permitida"); }
+        // Las invariantes del dominio (p. ej. segregación creador/aprobador) explican el rechazo al usuario.
+        catch (IllegalArgumentException | IllegalStateException ex) {
+            throw conflict(ex.getMessage() == null ? "Transición de orden no permitida" : ex.getMessage());
+        }
         orders.saveAndFlush(order);
         audit.change(action, id, Set.of(AuditField.ESTADO), null, null);
         return response(order, accepted(List.of(id)));

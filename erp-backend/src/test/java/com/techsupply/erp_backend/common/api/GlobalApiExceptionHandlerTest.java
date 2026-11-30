@@ -12,7 +12,9 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -119,6 +121,27 @@ class GlobalApiExceptionHandlerTest {
         assertThat(recorded).hasValue(1);
     }
 
+    @Test
+    void businessRuleReasonIsReturnedForClientErrors() throws Exception {
+        mvc.perform(get("/validation/probe/business-conflict"))
+            .andExpect(status().isConflict())
+            .andExpect(jsonPath("$.code").value("CONFLICT"))
+            .andExpect(jsonPath("$.message").value("La cotización debe estar aceptada y vigente"));
+        mvc.perform(get("/validation/probe/missing-reason"))
+            .andExpect(status().isNotFound())
+            .andExpect(jsonPath("$.message").value("Recurso no encontrado"));
+    }
+
+    @Test
+    void serverErrorAndForbiddenReasonsStayGeneric() throws Exception {
+        mvc.perform(get("/validation/probe/server-reason"))
+            .andExpect(status().isInternalServerError())
+            .andExpect(jsonPath("$.message").value("Error interno del servidor"));
+        mvc.perform(get("/validation/probe/forbidden-reason"))
+            .andExpect(status().isForbidden())
+            .andExpect(jsonPath("$.message").value("Permiso insuficiente"));
+    }
+
     private void assertBadRequest(String json, String field) throws Exception {
         mvc.perform(post("/validation/probe").contentType(MediaType.APPLICATION_JSON).content(json))
             .andExpect(status().isBadRequest())
@@ -143,6 +166,26 @@ class GlobalApiExceptionHandlerTest {
         @GetMapping("/failure")
         ProbeResponse failure() {
             throw new IllegalStateException("private SQL details: SELECT * FROM usuarios");
+        }
+
+        @GetMapping("/business-conflict")
+        ProbeResponse businessConflict() {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "La cotización debe estar aceptada y vigente");
+        }
+
+        @GetMapping("/missing-reason")
+        ProbeResponse missingReason() {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+
+        @GetMapping("/server-reason")
+        ProbeResponse serverReason() {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "private pool detail");
+        }
+
+        @GetMapping("/forbidden-reason")
+        ProbeResponse forbiddenReason() {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "role X lacks Y");
         }
 
         @GetMapping("/denied")
