@@ -49,7 +49,7 @@ Verificar que los flujos de negocio de los 7 módulos funcionan de extremo a ext
 | CP-23 | RNF-18 | Formato de importes en la interfaz | Frontend | `23,000.00` (es-MX), sin pérdida de precisión | `format.test.ts` | ✅ |
 | CP-24 | RNF-15 | Migraciones V1–V25 sobre base vacía | Integración | Esquema válido para Hibernate | `*MigrationIT`, `ErpBackendApplicationIT` | ✅ |
 
-La lista completa (563 pruebas backend) está en los reportes `erp-backend/target/surefire-reports/` y `target/failsafe-reports/` tras ejecutar `./mvnw verify`.
+La lista completa (564 pruebas backend) está en los reportes `erp-backend/target/surefire-reports/` y `target/failsafe-reports/` tras ejecutar `./mvnw verify`.
 
 ## 4. Reporte de ejecución
 
@@ -57,7 +57,7 @@ La lista completa (563 pruebas backend) está en los reportes `erp-backend/targe
 
 | Comando | Resultado |
 |---|---|
-| `cd erp-backend && ./mvnw -B -Pcoverage verify` | **BUILD SUCCESS** — unitarias: 331 ejecutadas, 0 fallos · integración: 232 ejecutadas, 0 fallos |
+| `cd erp-backend && ./mvnw -B -Pcoverage verify` | **BUILD SUCCESS** — unitarias: 331 ejecutadas, 0 fallos · integración: 233 ejecutadas, 0 fallos (también en un clon limpio, con otro orden de clases) |
 | `psql -f database/demo_seed.sql` + `psql -f database/demo_datos_prueba.sql` (base desechable) | Carga sin errores ni violaciones de triggers; segunda ejecución no duplica; reportes vía API: balance general con diferencia 0,00 |
 | `cd frontend && npm test` | **23/23** pruebas en 6 archivos |
 | `cd frontend && npm run lint` | 0 advertencias, 0 errores |
@@ -106,6 +106,7 @@ Línea base antes de la auditoría (mismo día): 105 unitarias + 230 de integrac
 | D-08 | Folios de 10 dígitos sin control de desbordamiento | Baja | `TipoFolio.formatear` rechaza valores fuera de rango (409) | `TipoFolioTest` |
 | D-09 | Bundle de 1 095 kB con advertencia de tamaño | Baja (rendimiento) | *Code-splitting* por ruta (`React.lazy`) | `npm run build` sin advertencia |
 | D-10 | Código muerto (página de crédito no enrutada, recursos de plantilla Vite) y 15 advertencias de lint | Baja | Eliminados / refactor de exportaciones | `npm run lint` limpio |
+| D-11 | `FacturaApiIT` cerraba el periodo contable del día en la base compartida; según el orden de las clases (distinto en CI y en clones limpios), 30 pruebas posteriores fallaban con "La fecha del movimiento requiere un periodo abierto" | Media (pruebas no deterministas) | La clase usa su propio contenedor PostgreSQL; prueba de guarda `usaUnaBaseDeDatosAislada` | Suite completa en el orden local y en un clon limpio |
 
 ## 6. Pruebas de rendimiento y carga
 

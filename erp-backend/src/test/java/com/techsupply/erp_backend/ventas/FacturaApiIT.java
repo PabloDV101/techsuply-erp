@@ -27,7 +27,26 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest @AutoConfigureMockMvc @TestMethodOrder(MethodOrderer.MethodName.class)
-class FacturaApiIT extends PostgresIntegrationSupport {
+class FacturaApiIT {
+    /**
+     * Base propia: un escenario cierra el periodo contable del día y un periodo cerrado es inmutable.
+     * En la base compartida eso dejaba sin periodo abierto a las pruebas que se ejecutan después
+     * (el orden de las clases depende del sistema de archivos; falló en CI y en clones limpios).
+     */
+    private static final org.testcontainers.postgresql.PostgreSQLContainer AISLADA =
+        new org.testcontainers.postgresql.PostgreSQLContainer("postgres:17-alpine")
+            .withDatabaseName("factura_test").withUsername("factura_test")
+            .withPassword(UUID.randomUUID().toString()).withReuse(false);
+
+    @org.springframework.test.context.DynamicPropertySource
+    static void baseAislada(org.springframework.test.context.DynamicPropertyRegistry registry) {
+        PostgresIntegrationSupport.registrarPropiedades(registry, AISLADA);
+    }
+
+    @Test void usaUnaBaseDeDatosAislada() {
+        assertThat(db.queryForObject("select current_database()", String.class)).isEqualTo("factura_test");
+    }
+
     @Autowired JdbcTemplate db; @Autowired MockMvc http; @Autowired PasswordEncoder passwords; @Autowired ObjectMapper json;
     @Autowired InventarioService inventory; @Autowired TransactionTemplate tx;
     @Autowired com.techsupply.erp_backend.ventas.application.FacturacionVentaReportService reportService;
@@ -61,7 +80,7 @@ class FacturaApiIT extends PostgresIntegrationSupport {
         "detalles",List.of(Map.of("detallePedidoId",f.line(),"cantidad",new BigDecimal(quantity)))));}
     int create(User user,String body) throws Exception {return http.perform(post("/api/v1/sales/dispatches").header("Authorization","Bearer "+user.token()).contentType("application/json").content(body)).andReturn().getResponse().getStatus();}
     long dispatch(User user,Fixture f,String quantity) throws Exception {
-        configureInventoryAccounting(db,user.id());
+        PostgresIntegrationSupport.configurarContabilidadInventario(db,user.id());
         String body=http.perform(post("/api/v1/sales/dispatches").header("Authorization","Bearer "+user.token()).contentType("application/json").content(payload(f,key(),quantity)))
             .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();return json.readTree(body).get("id").asLong();
     }

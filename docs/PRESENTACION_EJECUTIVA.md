@@ -13,7 +13,7 @@ Guion para la presentación final (≈20 min). Cada sección corresponde a una d
 | Módulos operativos | 7 de la rúbrica: seguridad, gestión maestra, compras, inventario, ventas, contabilidad y reportería |
 | API | 41 controladores, 161 endpoints REST documentados en OpenAPI |
 | Base de datos | 56 tablas, 129 claves foráneas, 224 restricciones `CHECK`, 25 migraciones |
-| Calidad | 563 pruebas backend + 23 frontend, todas en verde; 96,7 % de cobertura de líneas combinada (45,8 % solo unitarias) |
+| Calidad | 564 pruebas backend + 23 frontend, todas en verde; 96,7 % de cobertura de líneas combinada (45,8 % solo unitarias) |
 | Rendimiento | 200 usuarios concurrentes: 0 errores, p95 < 1,6 s |
 | Requisitos | 80 % de los requisitos de los 7 módulos completos (85 % contando parciales) |
 

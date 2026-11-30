@@ -27,7 +27,7 @@ Cubre el backend (`erp-backend/`, Java 21 + Spring Boot 4.1.1), el frontend (`fr
 | Acciones de auditoría tipificadas | 97 |
 | Migraciones Flyway | 25 (V1–V25) |
 | Tablas / claves foráneas / `CHECK` / índices / triggers | 56 / 129 / 224 / 57 / 39 |
-| Archivos de prueba backend / pruebas ejecutadas | 109 / 563 (331 unitarias + 232 de integración) |
+| Archivos de prueba backend / pruebas ejecutadas | 109 / 564 (331 unitarias + 233 de integración) |
 | Archivos TypeScript del frontend / pruebas Vitest | 81 / 23 |
 | Diagramas PlantUML (4+1 vistas) | 46 |
 
@@ -242,7 +242,7 @@ Las funciones puras se prueban sin Spring ni base de datos (`TipoFolioTest`, `Ha
 
 ## 13. Calidad y riesgos
 
-**Verificado:** 563 pruebas backend + 23 frontend pasan; cobertura combinada 96,7 % de líneas (45,8 % solo unitarias); 200 usuarios concurrentes con 0 errores y p95 < 1,6 s en el escenario medido (ver plan de pruebas).
+**Verificado:** 564 pruebas backend + 23 frontend pasan; cobertura combinada 96,7 % de líneas (45,8 % solo unitarias); 200 usuarios concurrentes con 0 errores y p95 < 1,6 s en el escenario medido (ver plan de pruebas).
 
 **Limitaciones conocidas (prototipo):**
 - Sin implementar: RR. HH./nómina, requisiciones automáticas, devoluciones a proveedor, crédito operativo de clientes, portal de clientes, control presupuestario, CFDI/timbrado, notificaciones por email/SMS, códigos de barras.

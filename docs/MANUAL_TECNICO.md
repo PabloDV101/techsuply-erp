@@ -90,7 +90,7 @@ Usuarios ──HTTPS──▶ Proxy inverso (Nginx/Caddy, TLS)
 
 | Comando | Qué ejecuta |
 |---|---|
-| `cd erp-backend && ./mvnw verify` | 118 pruebas unitarias (Surefire) + 232 de integración con PostgreSQL en Testcontainers (Failsafe) |
+| `cd erp-backend && ./mvnw verify` | 331 pruebas unitarias (Surefire) + 233 de integración con PostgreSQL en Testcontainers (Failsafe) |
 | `cd erp-backend && ./mvnw -Pcoverage verify` | Lo anterior + reportes JaCoCo en `target/site/jacoco-{unit,integration,combined}/index.html` |
 | `cd frontend && npm test` | Pruebas Vitest de funciones puras |
 | `cd frontend && npm run lint && npm run build` | oxlint + typecheck + build de producción |
