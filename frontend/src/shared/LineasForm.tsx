@@ -6,12 +6,7 @@ import { PATHS } from '../config/contract'
 import { useLookup } from './api'
 import { money, productoLabel } from './format'
 
-export interface LineaValues { productoId: string; cantidad: string; precioUnitario: string; descuentoPct: string; tasaImpuesto: string }
-export interface DocValues { clienteId: string; vigenciaHasta: string; detalles: LineaValues[] }
-
-export const lineTotal = (line: LineaValues) =>
-  (Number(line.cantidad) || 0) * (Number(line.precioUnitario) || 0) * (1 - (Number(line.descuentoPct) || 0) / 100)
-export const emptyLine = (): LineaValues => ({ productoId: '', cantidad: '1', precioUnitario: '', descuentoPct: '0', tasaImpuesto: '0' })
+import { emptyLine, subtotal as calcularSubtotal, type DocValues } from './lineas'
 
 interface Props {
   control: Control<DocValues>
@@ -24,7 +19,7 @@ export default function LineasForm({ control, register, setValue, errors }: Prop
   const productos = useLookup(PATHS.productos).data ?? []
   const { fields, append, remove } = useFieldArray({ control, name: 'detalles' })
   const lines = useWatch({ control, name: 'detalles' }) ?? []
-  const subtotal = lines.reduce((sum, line) => sum + lineTotal(line), 0)
+  const subtotal = calcularSubtotal(lines)
 
   return (
     <>

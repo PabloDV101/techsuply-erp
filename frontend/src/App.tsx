@@ -1,33 +1,37 @@
+import { lazy } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import LoginPage from './features/auth/LoginPage'
 import ProtectedRoute from './features/auth/ProtectedRoute'
 import AppLayout from './layout/AppLayout'
-import DashboardPage from './features/dashboard/DashboardPage'
 import PermissionGate from './features/auth/PermissionGate'
 import { PERM } from './config/contract'
-import CategoriasPage from './features/categorias/CategoriasPage'
-import DepartamentosPage from './features/departamentos/DepartamentosPage'
-import AlmacenesPage from './features/almacenes/AlmacenesPage'
-import ProveedoresPage from './features/proveedores/ProveedoresPage'
-import ProductosPage from './features/productos/ProductosPage'
-import OrdenesPage from './features/compras/ordenes/OrdenesPage'
-import RecepcionesPage from './features/compras/recepciones/RecepcionesPage'
-import ExistenciasPage from './features/inventario/existencias/ExistenciasPage'
-import MovimientosPage from './features/inventario/movimientos/MovimientosPage'
-import AjustesPage from './features/inventario/ajustes/AjustesPage'
-import ConteosPage from './features/inventario/conteos/ConteosPage'
-import AlertasPage from './features/inventario/alertas/AlertasPage'
-import RotacionPage from './features/inventario/reportes/RotacionPage'
-import ClientesPage from './features/clientes/ClientesPage'
-import CotizacionesPage from './features/ventas/documentos/CotizacionesPage'
-import PedidosPage from './features/ventas/documentos/PedidosPage'
-import DespachosPage from './features/ventas/despachos/DespachosPage'
-import FacturasPage from './features/ventas/facturas/FacturasPage'
-import ContabilidadPage from './features/contabilidad/ContabilidadPage'
-import ReportesPage from './features/reporteria/ReportesPage'
-import SeguridadPage from './features/seguridad/SeguridadPage'
-import AuditoriaPage from './features/seguridad/AuditoriaPage'
-import NotificacionesPage from './features/notificaciones/NotificacionesPage'
+
+// Code-splitting por ruta: cada módulo se descarga al visitarlo por primera vez (el layout muestra
+// un indicador mientras tanto). Reduce el JavaScript inicial necesario para iniciar sesión.
+const DashboardPage = lazy(() => import('./features/dashboard/DashboardPage'))
+const CategoriasPage = lazy(() => import('./features/categorias/CategoriasPage'))
+const DepartamentosPage = lazy(() => import('./features/departamentos/DepartamentosPage'))
+const AlmacenesPage = lazy(() => import('./features/almacenes/AlmacenesPage'))
+const ProveedoresPage = lazy(() => import('./features/proveedores/ProveedoresPage'))
+const ProductosPage = lazy(() => import('./features/productos/ProductosPage'))
+const OrdenesPage = lazy(() => import('./features/compras/ordenes/OrdenesPage'))
+const RecepcionesPage = lazy(() => import('./features/compras/recepciones/RecepcionesPage'))
+const ExistenciasPage = lazy(() => import('./features/inventario/existencias/ExistenciasPage'))
+const MovimientosPage = lazy(() => import('./features/inventario/movimientos/MovimientosPage'))
+const AjustesPage = lazy(() => import('./features/inventario/ajustes/AjustesPage'))
+const ConteosPage = lazy(() => import('./features/inventario/conteos/ConteosPage'))
+const AlertasPage = lazy(() => import('./features/inventario/alertas/AlertasPage'))
+const RotacionPage = lazy(() => import('./features/inventario/reportes/RotacionPage'))
+const ClientesPage = lazy(() => import('./features/clientes/ClientesPage'))
+const CotizacionesPage = lazy(() => import('./features/ventas/documentos/CotizacionesPage'))
+const PedidosPage = lazy(() => import('./features/ventas/documentos/PedidosPage'))
+const DespachosPage = lazy(() => import('./features/ventas/despachos/DespachosPage'))
+const FacturasPage = lazy(() => import('./features/ventas/facturas/FacturasPage'))
+const ContabilidadPage = lazy(() => import('./features/contabilidad/ContabilidadPage'))
+const ReportesPage = lazy(() => import('./features/reporteria/ReportesPage'))
+const SeguridadPage = lazy(() => import('./features/seguridad/SeguridadPage'))
+const AuditoriaPage = lazy(() => import('./features/seguridad/AuditoriaPage'))
+const NotificacionesPage = lazy(() => import('./features/notificaciones/NotificacionesPage'))
 
 export default function App() {
   return (

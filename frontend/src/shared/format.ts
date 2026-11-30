@@ -1,7 +1,10 @@
-export const money = (n: unknown) =>
-  n == null || n === '' ? '—' : Number(n).toLocaleString('es', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+/** Convención numérica única de la interfaz: es-MX (1,234.56), coherente con `exactDecimal`. */
+const LOCALE_NUMEROS = 'es-MX'
 
-export const num = (n: unknown) => (n == null || n === '' ? '—' : Number(n).toLocaleString('es', { maximumFractionDigits: 3 }))
+export const money = (n: unknown) =>
+  n == null || n === '' ? '—' : Number(n).toLocaleString(LOCALE_NUMEROS, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+
+export const num = (n: unknown) => (n == null || n === '' ? '—' : Number(n).toLocaleString(LOCALE_NUMEROS, { maximumFractionDigits: 3 }))
 
 export const fecha = (s: unknown) => {
   if (!s) return '—'

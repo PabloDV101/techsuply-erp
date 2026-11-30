@@ -79,6 +79,11 @@ function saveBlob(response: AxiosResponse<Blob>, fallbackFilename: string) {
   window.setTimeout(() => URL.revokeObjectURL(url), 0)
 }
 
+/**
+ * Formatea un decimal exacto recibido como texto/número del backend sin pasar por coma flotante.
+ * Usa la convención es-MX (miles con coma, decimales con punto), igual que `money()`.
+ * Con `fractionDigits` trunca o rellena; el backend ya entrega importes con escala 2.
+ */
 export function exactDecimal(value: unknown, fractionDigits?: number) {
   if (value == null || value === '') return '—'
   const source = String(value)
@@ -87,7 +92,7 @@ export function exactDecimal(value: unknown, fractionDigits?: number) {
   const [, sign, integer, fraction = ''] = match
   const grouped = BigInt(integer).toLocaleString('es-MX')
   const shown = fractionDigits == null ? fraction : fraction.slice(0, fractionDigits).padEnd(fractionDigits, '0')
-  return `${sign}${grouped}${shown ? `,${shown}` : ''}`
+  return `${sign}${grouped}${shown ? `.${shown}` : ''}`
 }
 
 export function reportLabel(value: string) {
