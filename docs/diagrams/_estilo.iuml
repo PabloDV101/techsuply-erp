@@ -1,77 +1,125 @@
-' Estilo local compartido. No necesita acceso a temas remotos.
+' Estilo compartido de todos los diagramas (sin dependencias remotas).
+' Paleta sobria, espaciado holgado y notación UML estándar.
 !ifndef TECHSUPPLY_UML_STYLE
 !define TECHSUPPLY_UML_STYLE
+
+' ---------- General ----------
 skinparam backgroundColor #FFFFFF
-skinparam defaultFontName DejaVu Sans
+skinparam defaultFontName "DejaVu Sans"
 skinparam defaultFontSize 12
-skinparam defaultFontColor #172B4D
+skinparam defaultFontColor #1F2937
 skinparam shadowing false
-skinparam roundcorner 8
-skinparam dpi 120
-skinparam linetype polyline
-skinparam nodesep 45
-skinparam ranksep 55
-skinparam packageStyle rectangle
-skinparam componentStyle uml2
-skinparam classAttributeIconSize 0
-skinparam ArrowColor #405976
-skinparam ArrowFontColor #253E5C
-skinparam ArrowThickness 1.3
-skinparam ArrowFontSize 11
-skinparam TitleFontColor #163A5F
-skinparam TitleFontSize 19
+skinparam roundCorner 6
+skinparam dpi 110
+skinparam nodesep 50
+skinparam ranksep 60
+skinparam padding 4
+skinparam minClassWidth 140
+skinparam wrapWidth 260
+skinparam maxMessageSize 220
+
+' ---------- Títulos, notas y leyendas ----------
+skinparam TitleFontSize 18
 skinparam TitleFontStyle bold
-skinparam CaptionFontColor #52687C
+skinparam TitleFontColor #0F2E4C
 skinparam CaptionFontSize 11
-skinparam FooterFontColor #64748B
-skinparam FooterFontSize 10
-skinparam NoteBackgroundColor #FFF6DF
-skinparam NoteBorderColor #B58A43
-skinparam NoteFontColor #513C1B
+skinparam CaptionFontColor #4B5563
+skinparam LegendBackgroundColor #F9FAFB
+skinparam LegendBorderColor #D1D5DB
+skinparam LegendFontSize 11
+skinparam NoteBackgroundColor #FFF8E1
+skinparam NoteBorderColor #D4A72C
+skinparam NoteFontColor #5B4514
 skinparam NoteFontSize 11
-skinparam PackageBackgroundColor #F7F9FC
-skinparam PackageBorderColor #9DAEBF
-skinparam PackageFontColor #163A5F
+
+' ---------- Relaciones ----------
+skinparam ArrowColor #3B4F66
+skinparam ArrowFontColor #374151
+skinparam ArrowFontSize 11
+skinparam ArrowThickness 1.2
+
+' ---------- Contenedores ----------
+skinparam packageStyle rectangle
+skinparam PackageBackgroundColor #F8FAFC
+skinparam PackageBorderColor #94A3B8
+skinparam PackageFontColor #0F2E4C
 skinparam PackageFontStyle bold
+skinparam RectangleBackgroundColor #F8FAFC
+skinparam RectangleBorderColor #94A3B8
+skinparam RectangleFontStyle bold
+skinparam RectangleFontColor #0F2E4C
+
+' ---------- Clases ----------
+skinparam classAttributeIconSize 0
 skinparam ClassBackgroundColor #FFFFFF
-skinparam ClassBorderColor #405976
-skinparam ClassHeaderBackgroundColor #E4EDF7
+skinparam ClassBorderColor #3B4F66
+skinparam ClassHeaderBackgroundColor #E3EDF7
 skinparam ClassFontStyle bold
-skinparam ComponentBackgroundColor #EEF5FB
-skinparam ComponentBorderColor #6F8499
-skinparam InterfaceBackgroundColor #E5F4F1
-skinparam InterfaceBorderColor #287B70
-skinparam NodeBackgroundColor #F5F7FA
-skinparam NodeBorderColor #6F8499
+skinparam ClassStereotypeFontColor #4B5563
+skinparam ClassAttributeFontSize 11
+skinparam EnumBackgroundColor #FFFFFF
+skinparam CircledCharacterFontSize 11
+skinparam CircledCharacterRadius 9
+
+' ---------- Componentes, interfaces y despliegue ----------
+skinparam componentStyle uml2
+skinparam ComponentBackgroundColor #EAF2FB
+skinparam ComponentBorderColor #4A6A8C
+skinparam InterfaceBackgroundColor #FFFFFF
+skinparam InterfaceBorderColor #1E6B5E
+skinparam NodeBackgroundColor #F3F6FA
+skinparam NodeBorderColor #4A6A8C
 skinparam ArtifactBackgroundColor #FFFFFF
-skinparam ArtifactBorderColor #6F8499
-skinparam DatabaseBackgroundColor #E5F4F1
-skinparam DatabaseBorderColor #287B70
+skinparam ArtifactBorderColor #4A6A8C
+skinparam DatabaseBackgroundColor #E4F3EF
+skinparam DatabaseBorderColor #1E6B5E
+skinparam FolderBackgroundColor #FFFFFF
+skinparam FolderBorderColor #4A6A8C
+
+' ---------- Casos de uso ----------
 skinparam ActorBackgroundColor #FFFFFF
-skinparam ActorBorderColor #46637F
-skinparam UsecaseBackgroundColor #EEF5FB
-skinparam UsecaseBorderColor #6F8499
-skinparam ActivityBackgroundColor #F3F7FB
-skinparam ActivityBorderColor #587A9A
-skinparam ActivityDiamondBackgroundColor #FFF3D9
-skinparam ActivityDiamondBorderColor #C39A40
-skinparam ActivityStartColor #163A5F
-skinparam ActivityEndColor #163A5F
-skinparam ActivityBarColor #163A5F
-skinparam SwimlaneBorderColor #C5D0DB
-skinparam SwimlaneTitleBackgroundColor #E7EDF4
-skinparam SwimlaneTitleFontColor #163A5F
-skinparam SequenceParticipantBackgroundColor #E8F2FC
-skinparam SequenceParticipantBorderColor #587A9A
-skinparam SequenceLifeLineBorderColor #9DAEBF
-skinparam SequenceGroupBackgroundColor #F7F9FC
-skinparam SequenceGroupBorderColor #9DAEBF
-skinparam SequenceGroupHeaderFontColor #163A5F
-skinparam SequenceDividerBackgroundColor #E7EDF4
-skinparam SequenceArrowThickness 1
-skinparam sequenceMessageAlign left
+skinparam ActorBorderColor #3B4F66
+skinparam ActorFontStyle bold
+skinparam UsecaseBackgroundColor #EAF2FB
+skinparam UsecaseBorderColor #4A6A8C
+skinparam actorStyle default
+
+' ---------- Actividad ----------
+skinparam ActivityBackgroundColor #EAF2FB
+skinparam ActivityBorderColor #4A6A8C
+skinparam ActivityDiamondBackgroundColor #FFF4D6
+skinparam ActivityDiamondBorderColor #B8860B
+skinparam ActivityStartColor #0F2E4C
+skinparam ActivityEndColor #0F2E4C
+skinparam ActivityBarColor #0F2E4C
+skinparam SwimlaneBorderColor #CBD5E1
+skinparam SwimlaneTitleFontColor #0F2E4C
+skinparam SwimlaneTitleFontStyle bold
+skinparam SwimlaneWidth same
+
+' ---------- Estados ----------
+skinparam StateBackgroundColor #EAF2FB
+skinparam StateBorderColor #4A6A8C
+skinparam StateStartColor #0F2E4C
+skinparam StateEndColor #0F2E4C
+
+' ---------- Secuencia ----------
+skinparam SequenceParticipantBackgroundColor #EAF2FB
+skinparam SequenceParticipantBorderColor #4A6A8C
+skinparam SequenceActorBorderColor #3B4F66
+skinparam SequenceLifeLineBorderColor #94A3B8
+skinparam SequenceLifeLineBackgroundColor #DCE7F3
+skinparam SequenceGroupBackgroundColor #F1F5F9
+skinparam SequenceGroupBorderColor #94A3B8
+skinparam SequenceGroupHeaderFontColor #0F2E4C
+skinparam SequenceDividerBackgroundColor #E2E8F0
+skinparam SequenceBoxBackgroundColor #F8FAFC
+skinparam SequenceBoxBorderColor #CBD5E1
+skinparam SequenceArrowThickness 1.1
+skinparam SequenceMessageAlign left
+skinparam ParticipantPadding 18
+skinparam BoxPadding 12
 skinparam responseMessageBelowArrow true
-skinparam maxMessageSize 70
+
 hide footbox
-footer TechSupply Solutions ERP
 !endif

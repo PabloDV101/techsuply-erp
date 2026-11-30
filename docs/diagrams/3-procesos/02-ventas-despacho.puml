@@ -1,0 +1,44 @@
+@startuml 02-ventas-despacho
+!include ../_estilo.iuml
+title Vista de procesos — Venta, despacho y facturación
+
+|Vendedor|
+start
+:Crear cotización;
+:Emitir (VIGENTE);
+:Registrar aceptación del cliente;
+:Convertir en pedido\n(elige almacén);
+|Sistema|
+if (¿Cotización ACEPTADA, vigente\ny catálogos activos?) then (no)
+  :Rechazar (409);
+  stop
+else (sí)
+  :Crear pedido BORRADOR\ncon las líneas de la cotización;
+endif
+|Vendedor|
+:Confirmar pedido;
+|Sistema|
+:Bloquear existencias\n(orden por producto);
+if (¿Disponible ≥ cantidad\nen todas las líneas?) then (no)
+  :Rechazar: "Pedido o\ndisponibilidad incompatible";
+  stop
+else (sí)
+  :Reservar y pasar a CONFIRMADO;
+endif
+|Almacenista|
+repeat
+  :Registrar despacho\n(cantidades ≤ pendiente);
+  :Confirmar despacho;
+  |Sistema|
+  :Transacción única:\n• descontar físico y reservado\n• movimiento de SALIDA\n• asiento de costo de venta\n• actualizar estado del pedido;
+repeat while (¿Pedido con pendiente?) is (sí) not (no)
+|Vendedor|
+:Emitir factura del pedido;
+|Sistema|
+:Factura EMITIDA y encolada\npara contabilización;
+|Contador|
+:Reintentar / procesar\ncontabilización;
+|Sistema|
+:Asiento + cuenta por cobrar;
+stop
+@enduml

@@ -1,0 +1,140 @@
+@startuml 06-contabilidad-general
+!include ../_estilo.iuml
+title Vista lógica — Contabilidad general (plan de cuentas, periodos y asientos)
+
+class CuentaContable <<entidad>> {
+  codigo: String {único}
+  nombre: String
+  tipo: TipoCuenta
+  naturaleza: NaturalezaCuenta
+  nivel: Short
+  aceptaMovimientos: Boolean
+  activa: Boolean
+  --
+  actualizar(codigo: String, nombre: String, tipo: TipoCuenta, naturaleza: NaturalezaCuenta, nivel: short, cuentaPadreId: Long, aceptaMovimientos: boolean)
+  cambiarEstado(activa: boolean)
+}
+class PeriodoContable <<entidad>> {
+  fechaInicio: LocalDate
+  fechaFin: LocalDate
+  estado: EstadoPeriodoContable
+  cerradoPor: Usuario [0..1]
+  cerradoEn: Instant [0..1]
+  ..
+  «trigger» periodo_cerrado_inmutable
+  --
+  contiene(fecha: LocalDate): boolean
+  cerrar(usuarioId: Long, instante: Instant)
+}
+class AsientoContable <<entidad>> {
+  folio: String {único}
+  fechaContable: LocalDate
+  descripcion: String
+  origenModulo: String
+  origenTipo: String
+  origenId: Long [0..1]
+  claveIdempotencia: String {único}
+  creadoPor: Usuario
+  contabilizadoPor: Usuario [0..1]
+  estado: EstadoAsientoContable
+  contabilizadoEn: Instant [0..1]
+  ultimoMotivoEdicion: String [0..1]
+  editadoPor: Usuario [0..1]
+  editadoEn: Instant [0..1]
+  motivoCancelacion: String [0..1]
+  canceladoPor: Usuario [0..1]
+  canceladoEn: Instant [0..1]
+  motivoReversion: String [0..1]
+  ..
+  «trigger» asiento_contraasiento_consistente
+  «trigger» asiento_transicion_contable
+  --
+  {static} contraasiento(folio: String, periodoId: Long, fechaContable: LocalDate, descripcion: String, claveIdempotencia: String, actor: Long, originalId: Long, motivo: String, instante: Instant): AsientoContable
+  registrarEdicion(motivo: String, actor: Long, instante: Instant)
+  editar(fecha: LocalDate, descripcion: String)
+  contabilizar(actor: Long, instante: Instant)
+  cancelar(actor: Long, instante: Instant, motivo: String)
+  revertir(motivo: String)
+}
+class PartidaAsiento <<entidad>> {
+  numeroLinea: Short
+  debe: Decimal
+  haber: Decimal
+  descripcion: String [0..1]
+  ..
+  {único: asiento, numeroLinea}
+  «trigger» partida_asiento_borrador_contable
+  --
+  importe(): Partida
+}
+class HistorialAsientoContable <<tabla>> {
+  actor: Usuario
+  accion: AccionHistorialAsientoContable
+  claveIdempotencia: String [0..1] {único}
+  huellaSolicitud: String [0..1]
+  motivo: String [0..1]
+  registradoEn: Instant
+}
+package "Enumeraciones" <<Frame>> {
+  enum TipoCuenta {
+    ACTIVO
+    PASIVO
+    CAPITAL
+    INGRESO
+    COSTO
+    GASTO
+  }
+  enum NaturalezaCuenta {
+    DEUDORA
+    ACREEDORA
+  }
+  enum EstadoPeriodoContable {
+    ABIERTO
+    CERRADO
+  }
+  enum EstadoAsientoContable {
+    BORRADOR
+    CONTABILIZADO
+    REVERSADO
+    CANCELADO
+  }
+  enum AccionHistorialAsientoContable {
+    BORRADOR_EDITADO
+    BORRADOR_CANCELADO
+    CONTABILIZADO
+    REVERSADO
+  }
+}
+package "Funciones de dominio" <<Frame>> {
+  class BalanceAsiento <<función pura>> {
+    {static} calcular(partidas: List<ImporteContable.Partida>): Totales
+    equilibrado(): boolean
+  }
+  class ImporteContable <<función pura>> {
+    {static} validar(valor: BigDecimal): BigDecimal
+  }
+  class JerarquiaCuentas <<función pura>> {
+    {static} validarPadre(cuentaId: Long, padreId: Long, padres: Map<Long, Long>)
+  }
+}
+
+CuentaContable "*" --> "0..1" CuentaContable : cuentaPadre
+AsientoContable "*" --> "1" PeriodoContable
+AsientoContable "0..1" --> "0..1" AsientoContable : contraasientoDe
+AsientoContable "1" *-- "2..*" PartidaAsiento
+PartidaAsiento "*" --> "1" CuentaContable
+AsientoContable "1" *-- "*" HistorialAsientoContable
+HistorialAsientoContable "*" --> "0..1" AsientoContable : resultadoAsiento
+
+note left of AsientoContable
+  contabilizar(): Σ debe = Σ haber y periodo ABIERTO.
+  Contabilizado = inmutable; se corrige con
+  contraasiento (contraasientoDe).
+end note
+
+legend bottom
+  «entidad» = entidad JPA · «tabla» = tabla accedida con JdbcTemplate · «función pura» = cálculo de dominio sin estado.
+  Las tablas tienen id bigint autogenerado (omitido) salvo las marcadas con {PK}. [0..1] = columna opcional. Las referencias a clases de otros módulos
+  se muestran como atributos tipados. Bajo ".." se listan restricciones de unicidad y triggers de integridad.
+endlegend
+@enduml

@@ -1,0 +1,47 @@
+@startuml 17-secuencia-aplicar-ajuste
+!include ../_estilo.iuml
+title Vista de procesos — Aprobar y aplicar un ajuste de inventario
+autonumber
+
+actor "Supervisor" as U
+participant "AjusteInventario\nService" as S
+participant "AjusteInventario" as A
+participant "InventarioService" as INV
+participant "IntegracionInventario\nContableService" as ACC
+participant "AuditTrail" as AU
+database "PostgreSQL" as DB
+
+U -> S : aprobar(id)
+activate S
+S -> DB : bloquear ajuste
+S -> A : aprobar(actor, instante)
+note right of A : [autorizador ≠ solicitante]\nPENDIENTE → APROBADO
+S -> AU : INVENTORY_ADJUSTMENT_APPROVED
+S --> U : 200
+deactivate S
+
+U -> S : aplicar(id)
+activate S
+S -> DB : bloquear ajuste
+alt ya APLICADO
+  S --> U : respuesta actual (idempotente)
+else APROBADO
+  loop por línea (ordenadas por producto)
+    S -> INV : registrarAjuste(línea)
+    activate INV
+    INV -> DB : bloquear existencia; ajustar física y costo promedio
+    INV -> DB : INSERT movimiento ENTRADA/SALIDA
+    INV --> S : costo de salida
+    deactivate INV
+    S -> A : fijarCostoSalida(línea, costo) [NEGATIVO]
+  end
+  S -> A : marcarAplicado(instante)
+  S -> ACC : contabilizarAjuste(id, fecha)
+  ACC -> DB : asiento inventario / ajuste (CONTABILIZADO)
+  S -> AU : INVENTORY_ADJUSTMENT_APPLIED
+  S --> U : 200 APLICADO
+else otro estado
+  S --> U : 409 "Ajuste no aplicable"
+end
+deactivate S
+@enduml

@@ -1,0 +1,44 @@
+@startuml 19-secuencia-exportar-reporte
+!include ../_estilo.iuml
+title Vista de procesos — Exportar un reporte (Strategy + Factory)
+autonumber
+
+actor "Gerente" as U
+participant "ReportExport\nController" as C
+participant "ReportExportService" as S
+participant "ReportRendererFactory" as F
+participant "Servicio fuente\n(p. ej. AnalyticalReportsService)" as SRC
+participant "ReportRenderer\n(CSV · XLSX · PDF)" as R
+participant "AuditTrail" as AU
+
+U -> C : GET /reports/export?report=…&format=xlsx
+activate C
+C -> S : export(report, format, filtros, periodo)
+activate S
+note right of S : @Transactional(REPEATABLE_READ)\nuna sola instantánea de datos
+S -> F : para(format)
+alt formato no admitido
+  F --> S : Optional.empty
+  S --> C : 400 "Formato no admitido"
+else formato válido
+  F --> S : renderer
+  S -> S : fuentes.get(report)
+  S -> SRC : consultar(filtros, periodo)
+  activate SRC
+  alt sin el permiso del reporte (@PreAuthorize)
+    SRC --> S : AccessDenied
+    S --> C : 403 "Permiso insuficiente"
+  else autorizado
+    SRC --> S : datos
+    deactivate SRC
+    S -> S : aplanar JSON a filas (campo, valor)
+    S -> R : render(filas)
+    R --> S : bytes
+    S -> AU : REPORT_FILE_GENERATED
+    S --> C : File(bytes, contentType, "reporte.xlsx")
+  end
+end
+deactivate S
+C --> U : 200 attachment (Cache-Control: no-store)
+deactivate C
+@enduml

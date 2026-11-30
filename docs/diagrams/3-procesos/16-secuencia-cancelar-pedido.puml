@@ -1,0 +1,44 @@
+@startuml 16-secuencia-cancelar-pedido
+!include ../_estilo.iuml
+title Vista de procesos — Cancelar pedido y liberar la reserva
+autonumber
+
+actor "Vendedor" as V
+participant "PedidoController" as C
+participant "PedidoService" as S
+participant "InventarioService" as INV
+participant "PedidoVenta" as P
+participant "AuditTrail" as AU
+database "PostgreSQL" as DB
+
+V -> C : POST /sales/orders/{id}/cancel {motivo}
+activate C
+C -> S : cancelar(id, motivo)
+activate S
+S -> DB : bloquear pedido (FOR UPDATE)
+alt ya CANCELADO
+  alt mismo motivo
+    S --> C : respuesta actual (idempotente)
+  else otro motivo
+    S --> C : 409 "cancelado con otro motivo"
+  end
+else BORRADOR, CONFIRMADO o PARCIALMENTE_DESPACHADO
+  S -> DB : ¿existen despachos en BORRADOR?
+  alt existen
+    S --> C : 409 "Cancele primero los despachos en borrador"
+  else no existen
+    loop por línea con reserva (ordenadas por producto)
+      S -> INV : liberarReservaPedido(línea)
+      activate INV
+      INV -> DB : existencia.reservada −= pendiente
+      deactivate INV
+    end
+    S -> P : cancelar(motivo, actor, instante)
+    S -> AU : SALES_ORDER_CANCELLED (estado anterior → CANCELADO)
+    S --> C : PedidoResponse
+  end
+end
+deactivate S
+C --> V : 200 / 409
+deactivate C
+@enduml

@@ -1,0 +1,46 @@
+@startuml 01-despliegue-produccion
+!include ../_estilo.iuml
+title Vista física — Despliegue objetivo de producción (propuesto)
+left to right direction
+skinparam nodesep 45
+skinparam ranksep 80
+
+node "Equipo del usuario" <<device>> {
+  node "Navegador web" <<executionEnvironment>> as BR
+}
+node "Servidor web / proxy inverso" <<device>> as PROXY {
+  node "Nginx o Caddy (TLS)" <<executionEnvironment>> {
+    artifact "frontend/dist\n(archivos estáticos)" as DIST
+  }
+}
+node "Servidores de aplicación" <<device>> as APP {
+  node "JVM 21 · instancia 1..N" <<executionEnvironment>> {
+    artifact "erp-backend.jar" as JAR
+  }
+}
+node "Servicio PostgreSQL gestionado" <<device>> as DBN {
+  database "PostgreSQL 17\nprimario" as DB
+  database "réplica /\nrespaldos (PITR)" as BK
+}
+node "Gestor de secretos" <<device>> as SEC
+
+BR -- PROXY : HTTPS 443
+PROXY -- APP : HTTP privado /api/v1
+APP -- DBN : JDBC (red privada)
+DB -- BK : replicación
+SEC ..> APP : DB_URL, DB_USERNAME,\nDB_PASSWORD
+
+note bottom of APP
+  Sin estado en memoria: las sesiones
+  se guardan en la base (tokens hasheados);
+  se pueden añadir instancias.
+end note
+note bottom of DBN
+  Único componente con estado; la disponibilidad
+  de 99,5 % depende de la réplica y los respaldos.
+end note
+legend bottom
+  Topología recomendada; el repositorio no incluye certificados, scripts de respaldo
+  ni configuración de un proveedor concreto (ver Manual técnico §4).
+endlegend
+@enduml

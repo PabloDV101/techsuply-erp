@@ -1,0 +1,36 @@
+@startuml 06-cuentas-por-pagar-pagos
+!include ../_estilo.iuml
+title Vista de procesos — Factura de proveedor, cuenta por pagar y pago
+
+|Contador|
+start
+:Registrar factura de proveedor\n(número, fechas, líneas de la OC);
+|Sistema|
+:Factura REGISTRADA\n(folio FP-…);
+|Contador|
+:Validar factura;
+|Sistema|
+if (¿Orden RECIBIDA y\nmismo proveedor?) then (no)
+  :Rechazar (409);
+  stop
+else (sí)
+  :Asiento: mercancía recibida no facturada\n+ IVA acreditable (debe) contra\ncuentas por pagar (haber);
+  :Crear cuenta por pagar\ny marcar VALIDADA;
+endif
+|Tesorería|
+:Registrar pago a proveedor\n(monto, medio, clave de idempotencia);
+|Sistema|
+:Pago REGISTRADO (folio PP-…);
+|Tesorería|
+:Confirmar pago con sus aplicaciones\n(cuenta por pagar → monto);
+|Sistema|
+if (¿Σ aplicaciones = monto, cuentas sin repetir\ny ≤ saldo de cada CxP?) then (no)
+  :Rechazar (409);
+  stop
+else (sí)
+  :Insertar aplicaciones;
+  :Asiento: CxP (debe) contra fondos (haber)\nen el periodo abierto;
+  :Pago CONFIRMADO; saldos actualizados;
+endif
+stop
+@enduml

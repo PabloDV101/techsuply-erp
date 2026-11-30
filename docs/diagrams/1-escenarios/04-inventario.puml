@@ -1,0 +1,56 @@
+@startuml 04-inventario
+!include ../_estilo.iuml
+title Vista de escenarios — Inventario
+left to right direction
+skinparam ranksep 90
+
+actor "Almacenista" as Almacenista
+
+rectangle "Inventario" {
+  usecase "Consultar existencias\n(física, reservada, disponible)" as Existencias
+  usecase "Consultar movimientos" as Movimientos
+  usecase "Programar conteo físico" as Programar
+  usecase "Capturar conteo" as Capturar
+  usecase "Cerrar conteo" as Cerrar
+  usecase "Cancelar conteo" as CancelarC
+  usecase "Solicitar ajuste" as Solicitar
+  usecase "Notificar a aprobadores" as Notificar
+  usecase "Aprobar ajuste" as Aprobar
+  usecase "Rechazar ajuste" as Rechazar
+  usecase "Aplicar ajuste" as Aplicar
+  usecase "Registrar movimiento\ny asiento de inventario" as Registrar
+  usecase "Consultar alertas\nde stock bajo" as Alertas
+  usecase "Configurar mínimos\npor almacén" as Minimos
+}
+
+actor "Supervisor\nde inventario" as Supervisor
+actor "Gerente" as Gerente
+
+Almacenista -- Existencias
+Almacenista -- Movimientos
+Almacenista -- Programar
+Almacenista -- Capturar
+Almacenista -- Cerrar
+Almacenista -- CancelarC
+Almacenista -- Solicitar
+Solicitar ..> Notificar : <<include>>
+Registrar <.. Aplicar : <<include>>
+
+Aprobar -- Supervisor
+Rechazar -- Supervisor
+Aplicar -- Supervisor
+Alertas -- Gerente
+Minimos -- Gerente
+
+' Maquetación: 5 columnas (actores izq | casos izq | incluidos | casos der | actores der).
+Capturar -[hidden]- Registrar
+Notificar -[hidden]- Aprobar
+Notificar -[hidden]- Rechazar
+Notificar -[hidden]- Alertas
+Notificar -[hidden]- Minimos
+
+legend bottom
+  El autorizador de un ajuste debe ser distinto del solicitante; solo se aplican ajustes aprobados.
+  Las diferencias de un conteo cerrado se corrigen con una solicitud de ajuste.
+endlegend
+@enduml

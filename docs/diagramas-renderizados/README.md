@@ -1,80 +1,64 @@
 # Diagramas renderizados
 
-Los archivos SVG permiten ampliar los diagramas sin perder calidad. Las fuentes y los comandos para regenerarlos están en la [guía de diagramas](../diagrams/README.md).
+Imágenes generadas desde [`docs/diagrams/`](../diagrams/README.md), organizadas según el modelo 4 + 1 vistas (46 diagramas). Cada diagrama está disponible en SVG (enlazado) y PNG con el mismo nombre.
 
-## Arquitectura
+## Vista de escenarios (+1) — casos de uso
 
-- [TSS Componentes Backend](arquitectura/TSS_Componentes_Backend.svg)
-- [TSS Contexto Contenedores](arquitectura/TSS_Contexto_Contenedores.svg)
-- [TSS Despliegue](arquitectura/TSS_Despliegue.svg)
-- [TSS Paquetes Java](arquitectura/TSS_Paquetes_Java.svg)
-- [TSS Secuencia Auth](arquitectura/TSS_Secuencia_Auth.svg)
-- [TSS Secuencia Contabilizacion](arquitectura/TSS_Secuencia_Contabilizacion.svg)
-- [TSS Secuencia Asiento Manual](arquitectura/TSS_Secuencia_Asiento_Manual.svg)
-- [TSS Secuencia Ciclo de Vida de Asiento](arquitectura/TSS_Secuencia_Ciclo_Vida_Asiento.svg)
-- [TSS Secuencia Consultas Contables](arquitectura/TSS_Secuencia_Consultas_Contables.svg)
-- [TSS Secuencia Integración Factura Venta](arquitectura/TSS_Secuencia_Integracion_Factura_Venta.svg)
-- [TSS Secuencia Cobro y Aplicación](arquitectura/TSS_Secuencia_Cobro_Aplicacion.svg)
-- [TSS Secuencia Integración Inventario y Contabilidad](arquitectura/TSS_Secuencia_Integracion_Inventario.svg)
-- [TSS Secuencia Factura de Proveedor y CxP](arquitectura/TSS_Secuencia_Factura_Proveedor_CxP.svg)
-- [TSS Secuencia Pago a Proveedor](arquitectura/TSS_Secuencia_Pago_Proveedor.svg)
-- [TSS Secuencia Estados Financieros](arquitectura/TSS_Secuencia_Estados_Financieros.svg)
-- [TSS Secuencia Cancelación Ventas](arquitectura/TSS_Secuencia_Cancelacion_Ventas.svg)
-- [TSS Secuencia Confirmación Reserva](arquitectura/TSS_Secuencia_Confirmacion_Reserva.svg)
-- [TSS Secuencia Conversión Pedido](arquitectura/TSS_Secuencia_Conversion_Pedido.svg)
-- [TSS Secuencia Factura Comercial](arquitectura/TSS_Secuencia_Factura_Comercial.svg)
-- [TSS Secuencia Despacho](arquitectura/TSS_Secuencia_Despacho.svg)
-- [TSS Secuencia Registro Despacho](arquitectura/TSS_Secuencia_Registro_Despacho.svg)
-- [TSS Secuencia Recepcion](arquitectura/TSS_Secuencia_Recepcion.svg)
+- [Casos de uso generales del ERP](1-escenarios/00-general.svg) · [PNG](1-escenarios/00-general.png)
+- [Seguridad, auditoría y notificaciones](1-escenarios/01-seguridad.svg) · [PNG](1-escenarios/01-seguridad.png)
+- [Gestión maestra](1-escenarios/02-gestion-maestra.svg) · [PNG](1-escenarios/02-gestion-maestra.png)
+- [Compras](1-escenarios/03-compras.svg) · [PNG](1-escenarios/03-compras.png)
+- [Inventario](1-escenarios/04-inventario.svg) · [PNG](1-escenarios/04-inventario.png)
+- [Ventas](1-escenarios/05-ventas.svg) · [PNG](1-escenarios/05-ventas.png)
+- [Contabilidad general](1-escenarios/06-contabilidad.svg) · [PNG](1-escenarios/06-contabilidad.png)
+- [Cuentas por cobrar, cuentas por pagar e integraciones contables](1-escenarios/07-tesoreria-cxc-cxp.svg) · [PNG](1-escenarios/07-tesoreria-cxc-cxp.png)
+- [Reportería](1-escenarios/08-reporteria.svg) · [PNG](1-escenarios/08-reporteria.png)
 
-## Casos de uso
+## Vista lógica — paquetes, clases y estados
 
-- [CU Compras](casos-uso/CU_Compras.svg)
-- [CU Contabilidad](casos-uso/CU_Contabilidad.svg)
-- [CU General ERP](casos-uso/CU_General_ERP.svg)
-- [CU Gestion Maestra](casos-uso/CU_Gestion_Maestra.svg)
-- [CU Inventario](casos-uso/CU_Inventario.svg)
-- [CU Nomina RRHH](casos-uso/CU_Nomina_RRHH.svg)
-- [CU Reporteria](casos-uso/CU_Reporteria.svg)
-- [CU Seguridad](casos-uso/CU_Seguridad.svg)
-- [CU Ventas](casos-uso/CU_Ventas.svg)
-- [CU Ventas Validacion](casos-uso/CU_Ventas_Validacion.svg)
+- [Módulos del dominio y sus dependencias](2-logica/00-modulos.svg) · [PNG](2-logica/00-modulos.png)
+- [Seguridad, auditoría y notificaciones (módulos security, audit, notifications)](2-logica/01-seguridad-auditoria.svg) · [PNG](2-logica/01-seguridad-auditoria.png)
+- [Gestión maestra (módulo maestros)](2-logica/02-gestion-maestra.svg) · [PNG](2-logica/02-gestion-maestra.png)
+- [Compras (módulo compras)](2-logica/03-compras.svg) · [PNG](2-logica/03-compras.png)
+- [Inventario (módulo inventario)](2-logica/04-inventario.svg) · [PNG](2-logica/04-inventario.png)
+- [Ventas (módulo ventas)](2-logica/05-ventas.svg) · [PNG](2-logica/05-ventas.png)
+- [Contabilidad general (plan de cuentas, periodos y asientos)](2-logica/06-contabilidad-general.svg) · [PNG](2-logica/06-contabilidad-general.png)
+- [Facturación contable, cuentas por cobrar y cobros](2-logica/07-cuentas-por-cobrar.svg) · [PNG](2-logica/07-cuentas-por-cobrar.png)
+- [Cuentas por pagar y pagos a proveedores](2-logica/08-cuentas-por-pagar.svg) · [PNG](2-logica/08-cuentas-por-pagar.png)
+- [Integración contable de inventario y clasificaciones para reportes](2-logica/09-configuracion-clasificaciones.svg) · [PNG](2-logica/09-configuracion-clasificaciones.png)
+- [Estados de documentos de compras e inventario](2-logica/10-estados-compras-inventario.svg) · [PNG](2-logica/10-estados-compras-inventario.png)
+- [Estados de documentos de ventas](2-logica/11-estados-ventas.svg) · [PNG](2-logica/11-estados-ventas.png)
+- [Estados de documentos contables y financieros](2-logica/12-estados-contabilidad.svg) · [PNG](2-logica/12-estados-contabilidad.png)
 
-## Clases
+## Vista de procesos — actividades y secuencias
 
-- [ERP 00 Vista Logica Modulos](clases/ERP_00_Vista_Logica_Modulos.svg)
-- [ERP 01 Gestion Maestra Seguridad](clases/ERP_01_Gestion_Maestra_Seguridad.svg)
-- [ERP 02 Compras Inventario](clases/ERP_02_Compras_Inventario.svg)
-- [ERP 03 Ventas](clases/ERP_03_Ventas.svg)
-- [ERP 03b Devoluciones Cliente](clases/ERP_03b_Devoluciones_Cliente.svg)
-- [ERP 03c Facturacion Ventas](clases/ERP_03c_Facturacion_Ventas.svg)
-- [ERP 04 Contabilidad](clases/ERP_04_Contabilidad.svg)
-- [ERP 05 Recursos Humanos](clases/ERP_05_Recursos_Humanos.svg)
-- [ERP 06 Reporteria Auditoria Integracion](clases/ERP_06_Reporteria_Auditoria_Integracion.svg)
+- [Integración de los procesos de negocio](3-procesos/00-integracion-procesos.svg) · [PNG](3-procesos/00-integracion-procesos.png)
+- [Compra y recepción de mercancía](3-procesos/01-compras-recepcion.svg) · [PNG](3-procesos/01-compras-recepcion.png)
+- [Venta, despacho y facturación](3-procesos/02-ventas-despacho.svg) · [PNG](3-procesos/02-ventas-despacho.png)
+- [Conteo físico y ajuste de inventario](3-procesos/03-conteos-ajustes.svg) · [PNG](3-procesos/03-conteos-ajustes.png)
+- [Ciclo contable del periodo](3-procesos/04-contabilidad.svg) · [PNG](3-procesos/04-contabilidad.png)
+- [Gestión de accesos y sesión](3-procesos/05-seguridad-accesos.svg) · [PNG](3-procesos/05-seguridad-accesos.png)
+- [Factura de proveedor, cuenta por pagar y pago](3-procesos/06-cuentas-por-pagar-pagos.svg) · [PNG](3-procesos/06-cuentas-por-pagar-pagos.png)
+- [Autenticación y autorización de una solicitud](3-procesos/10-secuencia-autenticacion.svg) · [PNG](3-procesos/10-secuencia-autenticacion.png)
+- [Confirmar recepción de compra (transacción única)](3-procesos/11-secuencia-confirmar-recepcion.svg) · [PNG](3-procesos/11-secuencia-confirmar-recepcion.png)
+- [Confirmar pedido y reservar existencias (concurrencia)](3-procesos/12-secuencia-confirmar-pedido.svg) · [PNG](3-procesos/12-secuencia-confirmar-pedido.png)
+- [Confirmar despacho (total o parcial)](3-procesos/13-secuencia-confirmar-despacho.svg) · [PNG](3-procesos/13-secuencia-confirmar-despacho.png)
+- [Emitir factura y contabilizarla (bandeja de salida)](3-procesos/14-secuencia-factura-venta.svg) · [PNG](3-procesos/14-secuencia-factura-venta.png)
+- [Registrar, confirmar y aplicar un cobro](3-procesos/15-secuencia-cobro-cliente.svg) · [PNG](3-procesos/15-secuencia-cobro-cliente.png)
+- [Cancelar pedido y liberar la reserva](3-procesos/16-secuencia-cancelar-pedido.svg) · [PNG](3-procesos/16-secuencia-cancelar-pedido.png)
+- [Aprobar y aplicar un ajuste de inventario](3-procesos/17-secuencia-aplicar-ajuste.svg) · [PNG](3-procesos/17-secuencia-aplicar-ajuste.png)
+- [Registrar y confirmar un pago a proveedor](3-procesos/18-secuencia-pago-proveedor.svg) · [PNG](3-procesos/18-secuencia-pago-proveedor.png)
+- [Exportar un reporte (Strategy + Factory)](3-procesos/19-secuencia-exportar-reporte.svg) · [PNG](3-procesos/19-secuencia-exportar-reporte.png)
 
-## Despliegue
+## Vista de desarrollo (implementación)
 
-- [TSS Despliegue Desarrollo](despliegue/TSS_Despliegue_Desarrollo.svg)
-- [TechSupply Deployment Single](despliegue/TechSupply_Deployment_Single.svg)
-- [TechSupply Deployment Target](despliegue/TechSupply_Deployment_Target.svg)
+- [Arquitectura en capas](4-desarrollo/00-capas.svg) · [PNG](4-desarrollo/00-capas.png)
+- [Componentes del backend e interfaces](4-desarrollo/01-componentes.svg) · [PNG](4-desarrollo/01-componentes.png)
+- [Dependencias reales entre paquetes Java (com.techsupply.erp_backend)](4-desarrollo/02-dependencias-paquetes.svg) · [PNG](4-desarrollo/02-dependencias-paquetes.png)
+- [Estructura interna de un módulo (ejemplo: ventas)](4-desarrollo/03-estructura-modulo.svg) · [PNG](4-desarrollo/03-estructura-modulo.png)
+- [Patrones de diseño aplicados](4-desarrollo/04-patrones-diseno.svg) · [PNG](4-desarrollo/04-patrones-diseno.png)
 
-## Implementación
+## Vista física (despliegue)
 
-- [TechSupply Backend Components](implementacion/TechSupply_Backend_Components.svg)
-- [TechSupply Component Overview](implementacion/TechSupply_Component_Overview.svg)
-- [TechSupply Java Package Overview](implementacion/TechSupply_Java_Package_Overview.svg)
-- [TechSupply Module Package Template](implementacion/TechSupply_Module_Package_Template.svg)
-- [TechSupply Reusable Components](implementacion/TechSupply_Reusable_Components.svg)
-
-## Procesos
-
-- [TS00 Integracion Procesos](procesos/TS00_Integracion_Procesos.svg)
-- [TS01 Proceso Compras](procesos/TS01_Proceso_Compras.svg)
-- [TS02 Proceso Inventario](procesos/TS02_Proceso_Inventario.svg)
-- [TS03 Proceso Conteos Ajustes](procesos/TS03_Proceso_Conteos_Ajustes.svg)
-- [TS04 Proceso Ventas](procesos/TS04_Proceso_Ventas.svg)
-- [TS05 Proceso Contabilidad](procesos/TS05_Proceso_Contabilidad.svg)
-- [TS06 Proceso Nomina](procesos/TS06_Proceso_Nomina.svg)
-- [TS07 Proceso Seguridad](procesos/TS07_Proceso_Seguridad.svg)
-- [TS08 Proceso Reporteria](procesos/TS08_Proceso_Reporteria.svg)
-- [TS09 Proceso Devoluciones](procesos/TS09_Proceso_Devoluciones.svg)
+- [Despliegue de desarrollo y demostración (verificado)](5-fisica/00-despliegue-desarrollo.svg) · [PNG](5-fisica/00-despliegue-desarrollo.png)
+- [Despliegue objetivo de producción (propuesto)](5-fisica/01-despliegue-produccion.svg) · [PNG](5-fisica/01-despliegue-produccion.png)

@@ -1,0 +1,60 @@
+@startuml 03-compras
+!include ../_estilo.iuml
+title Vista de escenarios — Compras
+left to right direction
+skinparam ranksep 90
+
+actor "Comprador" as Comprador
+actor "Aprobador\nde compras" as Aprobador
+
+rectangle "Compras" {
+  usecase "Consultar órdenes de compra" as Consultar
+  usecase "Crear orden de compra" as Crear
+  usecase "Calcular importes\n(descuento e IVA por línea)" as Calcular
+  usecase "Enviar a aprobación" as Enviar
+  usecase "Notificar a aprobadores" as Notificar
+  usecase "Aprobar orden de compra" as Aprobar
+  usecase "Marcar orden como enviada" as Marcar
+  usecase "Registrar recepción" as Recepcion
+  usecase "Confirmar recepción" as Confirmar
+  usecase "Registrar entrada\nde inventario" as Entrada
+  usecase "Contabilizar recepción" as AsientoRec
+  usecase "Registrar / actualizar\nfactura de proveedor" as Factura
+  usecase "Validar factura de proveedor" as Validar
+  usecase "Generar cuenta por pagar\ny asiento" as CxP
+  usecase "Consultar facturación\nde compras" as Reporte
+}
+
+actor "Almacenista" as Almacenista
+actor "Contador" as Contador
+
+Comprador -- Consultar
+Comprador -- Crear
+Comprador -- Enviar
+Comprador -- Marcar
+Aprobador -- Aprobar
+Crear ..> Calcular : <<include>>
+Enviar ..> Notificar : <<include>>
+Entrada <.. Confirmar : <<include>>
+AsientoRec <.. Confirmar : <<include>>
+CxP <.. Validar : <<include>>
+
+Recepcion -- Almacenista
+Confirmar -- Almacenista
+Factura -- Contador
+Validar -- Contador
+Reporte -- Contador
+
+' Maquetación: 5 columnas (actores izq | casos izq | incluidos | casos der | actores der).
+Enviar -[hidden]- Entrada
+Enviar -[hidden]- AsientoRec
+Enviar -[hidden]- CxP
+Calcular -[hidden]- Recepcion
+Calcular -[hidden]- Factura
+Calcular -[hidden]- Reporte
+
+legend bottom
+  Aprobar: el aprobador debe ser distinto del creador. Recepción: aceptada + rechazada = recibida y
+  lo aceptado acumulado no supera lo ordenado. Validar factura: solo para órdenes completamente recibidas.
+endlegend
+@enduml

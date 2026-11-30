@@ -1,0 +1,34 @@
+@startuml 00-despliegue-desarrollo
+!include ../_estilo.iuml
+title Vista física — Despliegue de desarrollo y demostración (verificado)
+left to right direction
+skinparam nodesep 45
+skinparam ranksep 80
+
+node "Equipo del desarrollador" <<device>> {
+  node "Navegador web" <<executionEnvironment>> as BR {
+    artifact "SPA React\n(bundle Vite)" as SPA
+  }
+  node "Node.js 22 · Vite" <<executionEnvironment>> as VITE {
+    artifact "servidor de desarrollo\n:5173 (proxy /api)" as DEV
+  }
+  node "JVM 21" <<executionEnvironment>> as JVM {
+    artifact "erp-backend-0.0.1-SNAPSHOT.jar\nSpring Boot :8080\n(Flyway migra V1–V25 al iniciar)" as JAR
+  }
+  node "Docker Engine" <<executionEnvironment>> as DOCKER {
+    node "techsupply-postgres\n(postgres:17-alpine)" <<container>> as PG {
+      database "techsupply_dev\n:5432" as DB
+    }
+    artifact "volumen\ntechsupply_postgres_data" as VOL
+  }
+  artifact ".env (privado, fuera de Git)" as ENV
+}
+
+BR -- VITE : HTTP :5173
+VITE -- JVM : HTTP /api/v1 (proxy)
+JVM -- PG : JDBC :5432
+PG -- VOL
+ENV ..> PG : <<configura>>
+ENV ..> JVM : <<configura>>
+
+@enduml

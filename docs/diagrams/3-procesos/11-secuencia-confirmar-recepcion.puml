@@ -1,0 +1,43 @@
+@startuml 11-secuencia-confirmar-recepcion
+!include ../_estilo.iuml
+title Vista de procesos — Confirmar recepción de compra (transacción única)
+autonumber
+
+actor "Almacenista" as U
+participant "RecepcionCompra\nController" as C
+participant "RecepcionCompra\nService" as S
+participant "OrdenCompra" as OC
+participant "InventarioService" as INV
+participant "IntegracionInventario\nContableService" as ACC
+participant "AuditTrail" as AU
+database "PostgreSQL" as DB
+
+U -> C : POST /purchase-receipts/{id}/confirm
+activate C
+C -> S : confirmar(id)
+activate S
+note over S, DB : @Transactional — si cualquier paso falla se revierte todo
+S -> DB : bloquear orden y recepción (FOR UPDATE)
+alt recepción ya CONFIRMADA
+  S --> C : respuesta actual (idempotente)
+else recepción PENDIENTE
+  S -> S : validar aceptada + rechazada = recibida\ny aceptado acumulado ≤ ordenado
+  loop por línea aceptada (ordenadas por producto)
+    S -> INV : registrarEntradaRecepcion(detalleId)
+    activate INV
+    INV -> DB : UPDATE existencias (física, costo promedio)
+    INV -> DB : INSERT movimiento ENTRADA
+    deactivate INV
+  end
+  S -> OC : registrarRecepcion(completa, hayAceptadas)
+  S -> ACC : contabilizarRecepcion(id, fecha)
+  activate ACC
+  ACC -> DB : asiento inventario (debe) / mercancía recibida (haber)
+  deactivate ACC
+  S -> AU : PURCHASE_RECEIPT_CONFIRMED
+  S --> C : RecepcionCompraResponse
+end
+deactivate S
+C --> U : 200
+deactivate C
+@enduml

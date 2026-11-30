@@ -1,0 +1,151 @@
+@startuml 04-inventario
+!include ../_estilo.iuml
+title Vista lógica — Inventario (módulo inventario)
+
+class Existencia <<entidad>> {
+  producto: Producto
+  almacen: Almacen
+  cantidadFisica: Decimal(14,3)
+  cantidadReservada: Decimal(14,3)
+  costoPromedio: Decimal(16,4)
+  version: Integer
+  ..
+  {único: producto, almacen}
+}
+class MinimoProductoAlmacen <<tabla>> {
+  producto: Producto
+  almacen: Almacen
+  minimo: Decimal(14,3)
+  ..
+  {PK: producto, almacen}
+}
+class MovimientoInventario <<entidad>> {
+  producto: Producto
+  almacen: Almacen
+  tipo: ENTRADA | SALIDA
+  motivo: String
+  cantidad: Decimal(14,3)
+  costoUnitario: Decimal(16,4)
+  fecha: Instant
+  usuario: Usuario
+  detalleRecepcion: DetalleRecepcion [0..1] {único}
+  claveOperacion: String {único}
+  referencia: String [0..1]
+  detalleDespacho: DetalleDespacho [0..1] {único}
+  ..
+  «trigger» movimientos_inventario_solo_insercion
+  «trigger» validar_fuente_movimiento
+}
+class ConteoInventario <<entidad>> {
+  folio: String {único}
+  almacen: Almacen
+  creadoPor: Usuario
+  fechaProgramada: LocalDate
+  estado: EstadoConteo
+  clase: ClaseConteo
+  ..
+  «trigger» proteger_conteo_final
+  --
+  capturar(productoId: Long, sistema: BigDecimal, contada: BigDecimal, existenciaPrevia: boolean, versionExistencia: Integer)
+  cerrar()
+  cancelar()
+}
+class DetalleConteo <<entidad>> {
+  producto: Producto
+  cantidadSistema: Decimal(14,3)
+  cantidadContada: Decimal(14,3)
+  diferencia: Decimal(14,3)
+  existenciaPrevia: Boolean
+  versionExistencia: Integer [0..1]
+  ..
+  {único: conteo, producto}
+  «trigger» proteger_detalle_conteo_final
+}
+class AjusteInventario <<entidad>> {
+  folio: String {único}
+  almacen: Almacen
+  motivo: String
+  solicitadoPor: Usuario
+  autorizadoPor: Usuario [0..1]
+  claveIdempotencia: String {único}
+  estado: EstadoAjuste
+  fecha: Instant
+  autorizadoEn: Instant [0..1]
+  motivoRechazo: String [0..1]
+  aplicadoEn: Instant [0..1]
+  ..
+  «trigger» ajuste_exige_asiento_contable
+  «trigger» proteger_ajuste_aplicado
+  --
+  agregarDetalle(productoId: Long, tipo: TipoAjuste, cantidad: BigDecimal, costo: BigDecimal, detalleConteoId: Long, motivoLinea: String)
+  aprobar(actorId: Long, instante: Instant)
+  rechazar(actorId: Long, instante: Instant, motivo: String)
+  fijarCostoSalida(detalleId: Long, costo: BigDecimal)
+  marcarAplicado(instante: Instant)
+}
+class DetalleAjusteInventario <<entidad>> {
+  producto: Producto
+  tipo: TipoAjuste
+  cantidad: Decimal(14,3)
+  costoUnitario: Decimal(16,4) [0..1]
+  motivoLinea: String [0..1]
+  ..
+  {único: ajusteInventario, producto}
+  «trigger» proteger_detalle_ajuste_aplicado
+}
+package "Enumeraciones" <<Frame>> {
+  enum EstadoConteo {
+    PROGRAMADO
+    EN_CAPTURA
+    CERRADO
+    CANCELADO
+  }
+  enum ClaseConteo {
+    CICLICO
+    GENERAL
+  }
+  enum EstadoAjuste {
+    PENDIENTE
+    APROBADO
+    APLICADO
+    RECHAZADO
+  }
+  enum TipoAjuste {
+    POSITIVO
+    NEGATIVO
+  }
+}
+package "Funciones de dominio" <<Frame>> {
+  class CalculoConteo <<función pura>> {
+    {static} cantidad(valor: BigDecimal): BigDecimal
+    {static} cantidadPositiva(valor: BigDecimal): BigDecimal
+    {static} costo(valor: BigDecimal): BigDecimal
+    {static} diferencia(sistema: BigDecimal, contada: BigDecimal): BigDecimal
+  }
+  class ValoracionInventario <<función pura>> {
+    {static} entrada(fisica: BigDecimal, promedio: BigDecimal, cantidad: BigDecimal, costo: BigDecimal): Resultado
+  }
+}
+
+MovimientoInventario "0..1" --> "0..1" DetalleAjusteInventario : detalleAjuste
+ConteoInventario "1" *-- "*" DetalleConteo
+AjusteInventario "1" *-- "1..*" DetalleAjusteInventario
+DetalleAjusteInventario "*" --> "0..1" DetalleConteo
+
+MovimientoInventario ..> Existencia : actualiza
+note top of Existencia
+  disponible = física − reservada.
+  Se bloquea (FOR UPDATE) al recibir,
+  reservar, despachar o ajustar.
+end note
+note bottom of MovimientoInventario
+  Exactamente un documento origen: detalleRecepcion,
+  detalleDespacho o detalleAjuste (trigger).
+end note
+
+legend bottom
+  «entidad» = entidad JPA · «tabla» = tabla accedida con JdbcTemplate · «función pura» = cálculo de dominio sin estado.
+  Las tablas tienen id bigint autogenerado (omitido) salvo las marcadas con {PK}. [0..1] = columna opcional. Las referencias a clases de otros módulos
+  se muestran como atributos tipados. Bajo ".." se listan restricciones de unicidad y triggers de integridad.
+endlegend
+@enduml

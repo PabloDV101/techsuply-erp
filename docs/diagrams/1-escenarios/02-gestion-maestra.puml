@@ -1,0 +1,53 @@
+@startuml 02-gestion-maestra
+!include ../_estilo.iuml
+title Vista de escenarios — Gestión maestra
+left to right direction
+skinparam ranksep 90
+
+actor "Comprador" as Comprador
+actor "Vendedor" as Vendedor
+
+rectangle "Gestión maestra" {
+  usecase "Gestionar productos" as Productos
+  usecase "Gestionar proveedores" as Proveedores
+  usecase "Gestionar clientes" as Clientes
+  usecase "Definir límite y\nplazo de crédito" as Credito
+  usecase "Gestionar categorías\n(jerárquicas)" as Categorias
+  usecase "Gestionar almacenes" as Almacenes
+  usecase "Gestionar departamentos" as Departamentos
+  usecase "Buscar, filtrar,\nordenar y paginar" as Buscar
+  usecase "Activar / desactivar\nregistro" as Estado
+  usecase "Validar unicidad\n(SKU / código)" as Unico
+}
+
+actor "Administrador\nde catálogos" as Admin
+actor "Responsable\nde crédito" as Credit
+
+Comprador -- Productos
+Comprador -- Proveedores
+Vendedor -- Clientes
+Categorias -- Admin
+Almacenes -- Admin
+Departamentos -- Admin
+Credito -- Credit
+
+Productos ..> Buscar : <<include>>
+Productos ..> Unico : <<include>>
+Proveedores ..> Buscar : <<include>>
+Clientes ..> Buscar : <<include>>
+Clientes <.. Credito : <<extend>>
+Productos <.. Estado : <<extend>>
+Proveedores <.. Estado : <<extend>>
+Clientes <.. Estado : <<extend>>
+
+' Maquetación: 5 columnas (actores izq | casos izq | incluidos | casos der | actores der).
+Buscar -[hidden]- Categorias
+Buscar -[hidden]- Almacenes
+Buscar -[hidden]- Departamentos
+Buscar -[hidden]- Credito
+
+legend bottom
+  "Gestionar" = consultar, registrar y actualizar. Ningún catálogo se elimina: se desactiva
+  (los inactivos no se usan en documentos nuevos). Las categorías no admiten ciclos.
+endlegend
+@enduml

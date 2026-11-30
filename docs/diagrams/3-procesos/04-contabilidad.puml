@@ -1,0 +1,45 @@
+@startuml 04-contabilidad
+!include ../_estilo.iuml
+title Vista de procesos — Ciclo contable del periodo
+
+|Contador|
+start
+:Abrir periodo contable;
+note right
+  Durante el periodo, recepciones, despachos,
+  ajustes, facturas, cobros y pagos generan
+  asientos CONTABILIZADOS automáticamente.
+end note
+repeat
+  :Registrar asiento manual\n(BORRADOR);
+  :Contabilizar;
+  |Sistema|
+  if (¿Σ debe = Σ haber y\nperiodo ABIERTO?) then (sí)
+    :CONTABILIZADO\n(inmutable);
+  else (no)
+    :Rechazar (409);
+    |Contador|
+    :Corregir el borrador;
+  endif
+  |Contador|
+repeat while (¿Más asientos manuales?) is (sí) not (no)
+if (¿Hay un asiento contabilizado con error?) then (sí)
+  :Revertir con motivo;
+  |Sistema|
+  :Crear contraasiento contabilizado\ny marcar el original REVERSADO;
+  |Contador|
+else (no)
+endif
+:Consultar balance de prueba,\nlibro mayor y estados financieros;
+:Cerrar periodo;
+|Sistema|
+if (¿Quedan asientos en BORRADOR?) then (sí)
+  :Rechazar cierre (409);
+  |Contador|
+  stop
+else (no)
+  |Sistema|
+  :Periodo CERRADO;
+endif
+stop
+@enduml

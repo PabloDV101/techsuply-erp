@@ -1,0 +1,66 @@
+@startuml 00-capas
+!include ../_estilo.iuml
+title Vista de desarrollo — Arquitectura en capas
+top to bottom direction
+skinparam nodesep 30
+skinparam ranksep 45
+
+package "1 · Presentación — React 19 + TypeScript (Vite)" <<layer>> as L1 {
+  component "Páginas por módulo\n(features/*, React.lazy)" as P1
+  component "Componentes reutilizables\n(CrudPage, DataTable, LineasForm)" as P2
+  component "Cliente HTTP y sesión\n(http.ts, AuthContext, TanStack Query)" as P3
+}
+package "2 · Servicios — API REST /api/v1 (Spring Web MVC)" <<layer>> as L2 {
+  component "Cadena de seguridad\n(OpaqueBearerAuthenticationFilter)" as S1
+  component "41 controladores REST\n(161 endpoints · DTO record)" as S2
+  component "Manejo de errores\n(GlobalApiExceptionHandler → ApiError)" as S3
+}
+package "3 · Lógica de negocio — application + domain" <<layer>> as L3 {
+  component "Servicios de aplicación\n(@Transactional · @PreAuthorize)" as B1
+  component "Modelo de dominio\n(entidades con invariantes)" as B2
+  component "Componentes compartidos\n(AuditTrail, GeneradorFolios,\nCalculoImportes, ReportRenderer)" as B3
+}
+package "4 · Acceso a datos — infrastructure" <<layer>> as L4 {
+  component "Repositorios\nSpring Data JPA" as D1
+  component "JdbcTemplate\n(SQL parametrizado)" as D2
+  component "Bloqueos e idempotencia\n(FOR UPDATE, advisory locks)" as D3
+}
+package "5 · Persistencia" <<layer>> as L5 {
+  database "PostgreSQL 17\n56 tablas · 129 FK · 39 triggers" as DB
+  component "Migraciones Flyway\nV1–V25" as FW
+}
+
+' Cada capa en una fila y las capas apiladas verticalmente.
+P1 -[hidden]right- P2
+P2 -[hidden]right- P3
+S1 -[hidden]right- S2
+S2 -[hidden]right- S3
+B1 -[hidden]right- B2
+B2 -[hidden]right- B3
+D1 -[hidden]right- D2
+D2 -[hidden]right- D3
+DB -[hidden]right- FW
+P2 -[hidden]down- S2
+S2 -[hidden]down- B2
+B2 -[hidden]down- D2
+D2 -[hidden]down- DB
+
+L1 ..> L2 : HTTPS · JSON\nAuthorization: Bearer
+L2 ..> L3 : DTO
+L3 ..> L4
+L4 ..> L5 : JDBC
+
+legend right
+  **Responsabilidades**
+  1 · Interacción y validación de formularios;
+      ocultar botones no es control de acceso.
+  2 · Autenticación, contrato HTTP, validación
+      de entrada (Bean Validation) y errores.
+  3 · Casos de uso, autorización por permiso
+      e invariantes del dominio.
+  4 · Persistencia, concurrencia y consultas.
+  5 · Integridad final: restricciones, FK
+      y triggers de inmutabilidad.
+  Cada capa depende solo de la inferior.
+endlegend
+@enduml

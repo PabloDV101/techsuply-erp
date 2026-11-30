@@ -1,0 +1,92 @@
+@startuml 00-general
+!include ../_estilo.iuml
+title Vista de escenarios — Casos de uso generales del ERP
+left to right direction
+skinparam nodesep 28
+skinparam ranksep 110
+
+actor "Comprador" as Comprador
+actor "Aprobador\nde compras" as Aprobador
+actor "Almacenista" as Almacenista
+actor "Vendedor" as Vendedor
+actor "Supervisor\nde inventario" as Supervisor
+
+rectangle "TechSupply Solutions ERP" {
+  package "Gestión maestra" {
+    usecase "Administrar catálogos" as UC_Cat
+  }
+  package "Compras" {
+    usecase "Gestionar órdenes de compra" as UC_OC
+    usecase "Aprobar orden de compra" as UC_Apr
+    usecase "Recibir mercancía" as UC_Rec
+  }
+  package "Inventario" {
+    usecase "Consultar existencias\ny movimientos" as UC_Exi
+    usecase "Realizar conteos físicos" as UC_Con
+    usecase "Solicitar ajuste" as UC_Aju
+    usecase "Autorizar y aplicar ajuste" as UC_AutAju
+  }
+  package "Ventas" {
+    usecase "Gestionar cotizaciones\ny pedidos" as UC_Ped
+    usecase "Despachar pedidos" as UC_Des
+    usecase "Emitir facturas" as UC_Fac
+  }
+  package "Contabilidad" {
+    usecase "Consultar estados\nfinancieros" as UC_EF
+    usecase "Registrar y validar facturas\nde proveedor (CxP)" as UC_FP
+    usecase "Gestionar cuentas,\nperiodos y asientos" as UC_Asi
+    usecase "Gestionar cobros\ny pagos" as UC_Tes
+  }
+  package "Reportería" {
+    usecase "Consultar dashboard\ny reportes" as UC_Rep
+    usecase "Exportar reportes" as UC_Exp
+  }
+  package "Seguridad" {
+    usecase "Iniciar y cerrar sesión" as UC_Login
+    usecase "Administrar usuarios,\nroles y permisos" as UC_Usr
+    usecase "Consultar auditoría" as UC_Aud
+  }
+}
+
+actor "Gerente" as Gerente
+actor "Contador" as Contador
+actor "Administrador" as Admin
+
+Comprador -- UC_OC
+Comprador -- UC_Cat
+Aprobador -- UC_Apr
+Almacenista -- UC_Rec
+Almacenista -- UC_Exi
+Almacenista -- UC_Con
+Almacenista -- UC_Aju
+Almacenista -- UC_Des
+Vendedor -- UC_Ped
+Vendedor -- UC_Fac
+
+Supervisor -- UC_AutAju
+UC_FP -- Contador
+UC_Asi -- Contador
+UC_Tes -- Contador
+UC_EF -- Gerente
+UC_Rep -- Gerente
+UC_Exp -- Gerente
+UC_Usr -- Admin
+UC_Aud -- Admin
+UC_Login -- Admin
+
+' Maquetación: 5 columnas (actores izq | casos izq | incluidos | casos der | actores der).
+UC_Con -[hidden]- UC_FP
+UC_Con -[hidden]- UC_Asi
+UC_Con -[hidden]- UC_Tes
+UC_Con -[hidden]- UC_EF
+UC_Con -[hidden]- UC_Rep
+UC_Con -[hidden]- UC_Exp
+UC_Con -[hidden]- UC_Usr
+UC_Con -[hidden]- UC_Aud
+UC_Con -[hidden]- UC_Login
+
+legend bottom
+  Todos los actores son usuarios autenticados: inician/cierran sesión y consultan sus notificaciones (detalle en 01-seguridad).
+  Cada actor es un perfil de negocio que el administrador configura como rol con permisos (77 permisos; solo ADMINISTRADOR viene predefinido).
+endlegend
+@enduml

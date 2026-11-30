@@ -1,0 +1,50 @@
+@startuml 08-reporteria
+!include ../_estilo.iuml
+title Vista de escenarios — Reportería
+left to right direction
+skinparam ranksep 90
+
+actor "Gerente" as Gerente
+
+rectangle "Reportería" {
+  usecase "Consultar dashboard" as Dashboard
+  usecase "Exportar dashboard (CSV)" as DashCsv
+  usecase "Consultar stock bajo\ny resumen de alertas" as Stock
+  usecase "Consultar productos\nsin movimiento" as Inactivos
+  usecase "Consultar análisis ABC" as Abc
+  usecase "Consultar rotación\nde inventario" as Rotacion
+  usecase "Consultar rentabilidad\npor cliente" as Rentabilidad
+  usecase "Consultar facturación\nde compras y ventas" as Facturacion
+  usecase "Consultar margen operativo" as Margen
+  usecase "Consultar estados financieros\ny balance de prueba" as Finanzas
+  usecase "Exportar reporte\n(CSV · XLSX · PDF)" as Exportar
+  usecase "Verificar permiso\ndel reporte fuente" as Permiso
+}
+
+actor "Contador" as Contador
+
+Gerente -- Dashboard
+Gerente -- Stock
+Gerente -- Inactivos
+Gerente -- Abc
+Gerente -- Rotacion
+Gerente -- Rentabilidad
+Dashboard <.. DashCsv : <<extend>>
+Stock <.. Exportar : <<extend>>
+Rentabilidad <.. Exportar : <<extend>>
+Exportar ..> Permiso : <<include>>
+
+Facturacion -- Contador
+Margen -- Contador
+Finanzas -- Contador
+
+' Maquetación: 5 columnas (actores izq | casos izq | incluidos | casos der | actores der).
+DashCsv -[hidden]- Facturacion
+DashCsv -[hidden]- Margen
+DashCsv -[hidden]- Finanzas
+
+legend bottom
+  Exportar extiende cualquier reporte consultable (15 reportes) y nunca concede más acceso que
+  consultar el reporte por la API: se reaplica el permiso del servicio fuente.
+endlegend
+@enduml
