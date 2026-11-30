@@ -26,7 +26,7 @@ class ClienteOpenApiContractTest {
     }
     @Test void customerRoutesDtosAndStatusMatchContract() throws Exception {
         LoaderOptions options = new LoaderOptions(); options.setAllowDuplicateKeys(false); options.setMaxAliasesForCollections(300);
-        Path file = Path.of(System.getProperty("basedir", "."), "..", "docs", "api", "openapi-sprint-3-ventas.yaml");
+        Path file = Path.of(System.getProperty("basedir", "."), "..", "docs", "api", "openapi-ventas.yaml");
         Map<String,Object> root;
         try (var stream = Files.newInputStream(file)) { root = new Yaml(new SafeConstructor(options)).load(stream); }
         assertThat(root.get("x-implementation-status")).isEqualTo("implemented");

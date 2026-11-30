@@ -1,5 +1,6 @@
 @startuml TSS_Secuencia_Factura_Comercial
 !include ../_estilo.iuml
+skinparam maxMessageSize 150
 title Emisión de factura comercial
 hide footbox
 actor "Responsable de ventas" as Usuario

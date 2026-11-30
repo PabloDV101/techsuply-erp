@@ -27,7 +27,7 @@ class MasterCatalogOpenApiContractTest {
     private static Map<String, Object> contract() throws Exception {
         LoaderOptions options = new LoaderOptions();
         options.setAllowDuplicateKeys(false);
-        Path file = Path.of(System.getProperty("basedir", "."), "..", "docs", "api", "openapi-sprint-1-maestros-compras.yaml");
+        Path file = Path.of(System.getProperty("basedir", "."), "..", "docs", "api", "openapi-maestros-compras.yaml");
         try (var stream = Files.newInputStream(file)) {
             return new Yaml(new SafeConstructor(options)).load(stream);
         }

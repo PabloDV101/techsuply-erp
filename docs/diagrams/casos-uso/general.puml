@@ -61,6 +61,10 @@ rectangle "Sistema ERP - TechSupply Solutions" {
 
   package "Seguridad" {
     usecase "Autenticarse" as UC_Login
+note right of UC_Login
+  El acceso requiere autenticación
+  y permisos según la acción.
+end note
     usecase "Gestionar usuarios y permisos" as UC_Usuarios
     usecase "Consultar auditoría" as UC_Auditoria
   }
@@ -110,9 +114,5 @@ Admin -- UC_Empleados
 Cliente -- UC_Cotizaciones
 Cliente -- UC_Pedidos
 
-note bottom of UC_Login
-  El acceso requiere autenticación
-  y permisos según la acción.
-end note
 
 @enduml

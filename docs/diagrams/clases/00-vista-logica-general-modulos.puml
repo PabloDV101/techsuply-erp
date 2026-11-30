@@ -1,7 +1,7 @@
 @startuml ERP_00_Vista_Logica_Modulos
 !include ../_estilo.iuml
 title TechSupply Solutions - Vista logica general por modulos
-left to right direction
+top to bottom direction
 
 package "Seguridad y Gestión maestra" as Maestros {
   component "Usuarios / Roles / Permisos / TokenSesion" as Auth

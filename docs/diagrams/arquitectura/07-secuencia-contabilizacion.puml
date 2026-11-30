@@ -1,6 +1,7 @@
 @startuml TSS_Secuencia_Contabilizacion
 !include ../_estilo.iuml
- title Validacion y contabilizacion idempotente
+skinparam maxMessageSize 150
+ title Validación y contabilización idempotente\nRegla común de los orígenes implementados\nNo representa nómina ni todo origen previsto en el SRS
  hide footbox
 
  actor "Contador" as User
@@ -16,7 +17,7 @@
  API -> Service : contabilizar(request, usuario)
  group Unidad transaccional de contabilización
  Service -> Source : validar factura, aplicacion o nomina
- Source --> Service : importes, origen y estado
+ Source --> Service : importes, origen y estado validados
  Service -> Period : verificar fecha dentro de periodo abierto
  Service -> Entry : buscar por clave y origen idempotente
  alt ya contabilizado
@@ -36,5 +37,11 @@
   rollback. Un asiento contabilizado no se edita: se revierte mediante
   contraasiento y las acciones quedan auditadas.
   La transacción confirma al salir sin error; una excepción la revierte.
+  Orígenes soportados incluyen factura de venta nueva mediante outbox,
+  recepción/despacho/ajuste transaccional, factura de proveedor, pagos,
+  cobros/aplicaciones y asientos manuales, según reglas propias.
+  Factura de venta emitida se conserva ante fallo de su integración; se
+  recupera por reintento explícito. Esta vista resume reglas comunes, no
+  un único endpoint ni contabilización de nómina.
  end note
 @enduml

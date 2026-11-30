@@ -10,20 +10,20 @@ start
 |Sistema ERP|
 :Validar periodo y evitar nomina duplicada;
 :Calcular percepciones, deducciones y neto;
-if (¿Datos completos y validos?) then (Si)
+if (¿Datos completos y validos?) then ([Si])
   |Responsable de RR. HH.|
   :Revisar detalle de nomina;
-  while (¿Requiere correcciones?) is (Si)
+  while (¿Requiere correcciones?) is ([Si])
     :Corregir incidencias o conceptos;
     |Sistema ERP|
     :Recalcular importes;
     |Responsable de RR. HH.|
     :Revisar de nuevo;
-  endwhile (No)
+  endwhile ([No])
   :Enviar a aprobacion;
   |Aprobador autorizado|
   :Revisar empleados e importes;
-  if (¿Aprueba nomina?) then (Si)
+  if (¿Aprueba nomina?) then ([Si])
     |Sistema ERP|
     :Cambiar estado a APROBADA;
     |Responsable de pagos|
@@ -34,13 +34,13 @@ if (¿Datos completos y validos?) then (Si)
     :Preparar referencia para contabilidad;
     :Registrar auditoria;
     stop
-  else (No)
+  else ([No])
     |Sistema ERP|
     :Registrar rechazo y motivo;
     :Mantener nomina sin pagar;
     stop
   endif
-else (No)
+else ([No])
   :Informar datos faltantes o duplicados;
   stop
 endif

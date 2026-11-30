@@ -8,7 +8,15 @@ package "Capacidades compartidas" {
   component "Búsqueda y paginación" as Search
   component "Auditoría" as Audit
   component "Notificaciones" as Notify
+note right of Notify
+  La publicación se realiza después del commit.
+  El canal APP no garantiza entrega ante caída del proceso.
+end note
   component "Reportería" as Reports
+note right of Reports
+  Cada consulta utiliza fuentes y fórmulas verificadas.
+  Un dato no disponible no se presenta como cero.
+end note
   component "Operaciones de catálogo" as Catalog
 }
 interface "Identidad autenticada" as Identity
@@ -47,12 +55,4 @@ Sales ..> NotifyPort
 Reports ..> QueryPort
 Reports ..> Security : permisos
 Validation ..> Security : registro de denegación
-note bottom of Notify
-  La publicación se realiza después del commit.
-  El canal APP no garantiza entrega ante caída del proceso.
-end note
-note bottom of Reports
-  Cada consulta utiliza fuentes y fórmulas verificadas.
-  Un dato no disponible no se presenta como cero.
-end note
 @enduml

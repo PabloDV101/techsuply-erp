@@ -18,7 +18,7 @@ class InventarioOpenApiContractTest {
     @Test void stockFieldsAndParametersMatchController() throws Exception {
         LoaderOptions options = new LoaderOptions(); options.setAllowDuplicateKeys(false);
         Map<String,Object> root;
-        try (var stream = Files.newInputStream(Path.of(System.getProperty("basedir", "."), "..", "docs", "api", "openapi-sprint-1-maestros-compras.yaml"))) {
+        try (var stream = Files.newInputStream(Path.of(System.getProperty("basedir", "."), "..", "docs", "api", "openapi-maestros-compras.yaml"))) {
             root = new Yaml(new SafeConstructor(options)).load(stream);
         }
         var components = map(root.get("components")); var path = map(map(root.get("paths")).get("/inventory/stock"));

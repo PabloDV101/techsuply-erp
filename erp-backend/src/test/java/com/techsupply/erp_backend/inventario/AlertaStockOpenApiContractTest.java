@@ -18,7 +18,7 @@ class AlertaStockOpenApiContractTest {
     @SuppressWarnings("unchecked") private static Map<String,Object> map(Object v) { return (Map<String,Object>)v; }
     @Test void contratoCoincideConRespuestaYParametros() throws Exception {
         LoaderOptions options=new LoaderOptions(); options.setAllowDuplicateKeys(false); Map<String,Object> root;
-        try(var stream=Files.newInputStream(Path.of(System.getProperty("basedir","."),"..","docs","api","openapi-sprint-2-inventario.yaml"))) {root=new Yaml(new SafeConstructor(options)).load(stream);}
+        try(var stream=Files.newInputStream(Path.of(System.getProperty("basedir","."),"..","docs","api","openapi-inventario.yaml"))) {root=new Yaml(new SafeConstructor(options)).load(stream);}
         assertThat(root.get("x-implementation-status")).isEqualTo("implemented");
         var path=map(map(root.get("paths")).get("/inventory/low-stock-alerts")); assertThat(path.get("x-implementation-status")).isEqualTo("implemented");
         var components=map(root.get("components"));var schema=map(map(components.get("schemas")).get("AlertaStock"));

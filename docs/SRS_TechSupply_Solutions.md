@@ -2,13 +2,13 @@
 
 **Proyecto:** Sistema ERP para Distribuidora TechSupply Solutions  
 **Identificador:** SRS-TSS-ERP-001  
-**Versión:** 1.1 — propuesta consolidada para validación académica (sincronización documental)
+**Versión:** 1.2 — especificación funcional consolidada
 **Fecha:** 11 de octubre de 2026  
-**Revisión documental:** 19 de octubre de 2026
-**Estado:** Borrador de trabajo  
+**Revisión documental:** 28 de noviembre de 2026
+**Estado:** Referencia funcional del producto
 **Tecnologías objetivo:** React + TypeScript, Java 21 + Spring Boot, PostgreSQL  
 
-> **Nota de alcance documental.** Este SRS integra la narrativa de TechSupply Solutions y las decisiones de diseño acordadas durante el análisis. Los requisitos proceden del caso suministrado; las reglas de arquitectura y los criterios operativos señalados como decisiones propuestas son recomendaciones para volver el alcance desarrollable y deben validarse con el docente/equipo antes de congelar la versión final.
+> **Nota de alcance.** Este documento reúne los requisitos del caso TechSupply Solutions y las reglas acordadas para hacerlos implementables. Los elementos marcados como supuestos describen las decisiones de alcance adoptadas por el equipo.
 
 ## Control del documento
 
@@ -18,7 +18,7 @@
 | Producto | TechSupply Solutions ERP |
 | Identificador | SRS-TSS-ERP-001 |
 | Versión | 1.0 |
-| Estado | Borrador consolidado para validación |
+| Estado | Referencia funcional del producto |
 | Fuente primaria | Narrativa y especificación académica del proyecto proporcionadas por el usuario |
 | Arquitectura | Monolito modular en capas |
 | Tecnologías | React + TypeScript; Java 21 + Spring Boot; PostgreSQL |
@@ -29,7 +29,7 @@
 
 Este documento define los requisitos funcionales y no funcionales, el alcance, los usuarios, las reglas de negocio, las interfaces y la arquitectura de referencia del sistema ERP de TechSupply Solutions. Su objetivo es servir como contrato de trabajo entre análisis, diseño, desarrollo y pruebas, evitando que los módulos se implementen con interpretaciones incompatibles.
 
-El documento está dirigido al equipo de desarrollo, al docente/evaluador, a los responsables simulados del negocio y a quienes elaboren los modelos de datos, la API, las pruebas y los manuales.
+El documento está dirigido a quienes mantienen, integran y operan el sistema.
 
 ### 1.2 Alcance del producto
 
@@ -137,7 +137,7 @@ Las versiones concretas de bibliotecas y contenedores deben quedar fijadas en lo
 
 ### 2.7 Supuestos y decisiones de alcance
 
-Las siguientes decisiones hacen el alcance más implementable. Deben tratarse como supuestos aprobados por el equipo y confirmarse con el docente:
+Las siguientes decisiones hacen el alcance más implementable y se tratan como supuestos de negocio del producto:
 - Una factura comercial por pedido, emitida cuando el pedido esté completamente despachado; los pedidos sí pueden tener varios despachos parciales.
 - Una factura de proveedor por orden de compra para el MVP, validada contra la orden y las recepciones.
 - La nómina registra conceptos e importes y ofrece una integración contable básica; no implementa por sí sola todas las fórmulas fiscales/laborales mexicanas.
@@ -224,7 +224,6 @@ Prioridad: **Alta** = necesaria para completar flujos principales; **Media** = r
 **RF-MAE-02 — Categorías (Media).** El sistema deberá gestionar categorías jerárquicas y asociarlas a productos.  
 *Criterio:* cada producto activo puede consultarse por su categoría; una categoría no puede ser padre de sí misma ni formar ciclos.
 
-*Estado de implementación (Fase 2):* crear, consultar, listar, actualizar y activar/desactivar categorías, con control de ciclos y permisos, está implementado y probado. En Fase 2 `productos` no existía en las migraciones. V6 añadió su tabla y FK; la parte 4 de Fase 3 implementó y probó la asociación y consulta por categoría mediante API.
 
 **RF-MAE-03 — Proveedores (Alta).** El sistema deberá gestionar datos y estado de proveedores, incluyendo contacto, dirección y condiciones de pago.  
 *Criterio:* una orden nueva requiere proveedor activo; las órdenes históricas mantienen la referencia a su proveedor.
@@ -232,7 +231,6 @@ Prioridad: **Alta** = necesaria para completar flujos principales; **Media** = r
 **RF-MAE-04 — Clientes (Alta).** El sistema deberá gestionar clientes, información de contacto, estado y límite de crédito.  
 *Criterio:* pedidos nuevos requieren cliente activo y, cuando la venta sea a crédito, se aplica el límite y saldo según política configurada.
 
-*Estado parcial (sprint 3, parte 5):* el catálogo de clientes tiene API, permisos y auditoría; la creación de pedidos requiere cliente activo; la validación crediticia y el portal siguen pendientes. Evidencia: `ClienteApiIT` y [documentación](fase-3/SPRINT_3_CLIENTES.md).
 
 **RF-MAE-05 — Estructura interna (Media).** El sistema deberá mantener empleados, departamentos, puestos y almacenes, con códigos identificables y estado.  
 *Criterio:* registros operativos enlazan al empleado responsable y/o almacén correspondiente.
@@ -248,20 +246,18 @@ Prioridad: **Alta** = necesaria para completar flujos principales; **Media** = r
 **RF-COM-03 — Orden de compra (Alta).** El sistema deberá generar órdenes de compra vinculadas a un proveedor y con folio único, detalles, cantidades, costos, descuentos, impuestos y estados definidos.  
 *Criterio:* cada orden contiene al menos un detalle y conserva precios del momento de emisión.
 
-*Estado de implementación (Fase 3, parte 7):* la API crea órdenes con líneas y folio, consulta y permite las transiciones hasta envío con autorización y auditoría. La vinculación a requisiciones y la cancelación permanecen pendientes; las recepciones se implementaron en las partes 9 y 10; no se declara completo el proceso de compras.
 
 **RF-COM-04 — Seguimiento y recepción parcial (Alta).** El sistema deberá consultar el estado de la orden y permitir múltiples recepciones parciales.  
 *Criterio:* una orden cambia a parcialmente recibida mientras queden cantidades pendientes y a recibida al completar las cantidades aplicables.
 
-*Estado de implementación (Fase 3, parte 10):* las recepciones confirmadas actualizan la orden según sus cantidades aceptadas; se comprobaron una recepción parcial y otra que completa la orden en `ConfirmarRecepcionIT`.
 
 **RF-COM-05 — Confirmar recepción (Alta).** El sistema deberá registrar cantidades recibidas, aceptadas y rechazadas por detalle, usuario, almacén y fecha.  
 *Criterio:* aceptadas + rechazadas = recibidas; solo unidades aceptadas actualizan stock y el movimiento queda en la misma transacción.
 
-*Estado de implementación (Fase 3, partes 9 y 10):* se registran, consultan y confirman recepciones con idempotencia. La confirmación valida igualdad y saldo, y registra entrada, estado documental y auditoría en la misma transacción; `ConfirmarRecepcionIT` comprueba CA-01, rollback y concurrencia.
 
 **RF-COM-06 — Factura de proveedor (Alta).** El sistema deberá registrar una factura de proveedor y validarla contra orden y recepciones antes de crear la cuenta por pagar. Para el MVP se permite una factura por orden.  
 *Criterio:* diferencias o documentos faltantes impiden marcar la validación como completada; la operación no duplica cuentas por pagar.
+
 
 **RF-COM-07 — Devolución a proveedor (Media).** El sistema deberá registrar devoluciones con motivo, proveedor, almacén, producto y cantidad, asociadas con la recepción/línea original.  
 *Criterio:* no puede devolverse más de lo aceptado y aún disponible para devolución; la confirmación genera salida trazable.
@@ -277,12 +273,10 @@ Prioridad: **Alta** = necesaria para completar flujos principales; **Media** = r
 **RF-INV-02 — Movimientos (Alta).** El sistema deberá registrar entradas, salidas, devoluciones, ajustes y reversiones con fecha, cantidad, tipo, usuario y fuente del movimiento.  
 *Criterio:* cada movimiento confirmado tiene exactamente una fuente válida y no se elimina físicamente.
 
-*Estado de implementación (Fase 3, sprint 2, parte 9):* existe consulta paginada protegida; recepciones y ajustes producen movimientos. V10 impide su modificación, borrado y truncado ordinarios y comprueba atributos de fuentes nuevas. Propietarios y administradores pueden alterar los controles; SQL directo con privilegios de inserción sigue sin garantizar el flujo transaccional. Salidas de ventas, devoluciones y reversas permanecen pendientes.
 
 **RF-INV-03 — Reserva de ventas (Alta).** Al confirmar un pedido, el sistema deberá reservar cantidades disponibles dentro de una transacción.  
 *Criterio:* las reservas concurrentes no permiten comprometer más unidades que las disponibles.
 
-*Estado (sprint 3, parte 8):* la confirmación reserva en la misma transacción; `ConfirmarPedidoIT` comprueba concurrencia y rollback. El despacho se implementó en la parte 10 y la liberación por cancelación en la parte 11.
 
 **RF-INV-04 — Despacho (Alta).** El sistema deberá registrar despachos completos o parciales. La confirmación restará cantidad física y reservada, registrará movimiento y actualizará el estado del pedido de forma atómica.  
 *Criterio:* la cantidad despachada no supera la reservada ni la pendiente y el reintento no duplica la salida.
@@ -290,49 +284,41 @@ Prioridad: **Alta** = necesaria para completar flujos principales; **Media** = r
 **RF-INV-05 — Conteo físico (Media).** El sistema deberá permitir conteos por almacén y producto, comparar cantidad física contada con la registrada y conservar diferencias.  
 *Criterio:* el conteo por sí solo no cambia el stock.
 
-*Estado de implementación (Fase 3, sprint 2, parte 5):* creación, consulta, captura, cierre y cancelación tienen API protegida y auditoría. La captura conserva cantidad y versión observadas sin alterar stock; la aplicación comprueba la vigencia bajo bloqueo.
 
 **RF-INV-06 — Ajustes autorizados (Alta).** El sistema deberá crear solicitudes de ajuste con motivo, detalle, solicitante y aprobador.  
 *Criterio:* solo un ajuste aprobado puede aplicarse y el cambio de existencia se acompaña del movimiento en una transacción.
 
-*Estado de implementación (Fase 3, sprint 2, parte 8):* solicitudes registradas, consultadas, aprobadas, rechazadas y aplicadas con permisos y auditoría; el autorizador debe ser distinto del solicitante. Aplicar una solicitud aprobada actualiza existencias, movimientos, costo y auditoría atómicamente; los reintentos no duplican movimientos. El alcance implementado y sus límites se detallan en el diseño del sprint.
 
 **RF-INV-07 — Alertas e informes de inventario (Media).** El sistema deberá identificar stock bajo y permitir consultar rotación y productos sin movimiento/obsoletos según un umbral configurable.  
 *Criterio:* el umbral usado aparece en la configuración o parámetros del reporte; la alerta no genera una orden aprobada automáticamente.
 
-*Estado de implementación (Fase 3, sprint 2, parte 10):* la consulta protegida identifica stock bajo global con umbral configurable por producto y no crea órdenes. Rotación y obsolescencia siguen pendientes de reglas y fuentes; RF-INV-07 permanece parcial.
 
 ### 5.5 Ventas
 
-*Sprint 3: API de clientes y cotizaciones y conversión a pedido implementadas; confirmación y reserva implementadas; registro, consulta y confirmación de despachos, cancelaciones y factura comercial interna implementados.* V11 incorporó el esquema base de clientes y Ventas; V12 agrega metadatos de cancelación y protege sus documentos cancelados; V13 incorpora facturas comerciales internas. Por decisión del responsable, el incremento considera únicamente modalidad de contado sin afirmar que se haya cobrado, usa la zona `America/Mexico_City`, conserva el precio acordado de la cotización aceptada y acordó permitir la cancelación del saldo pendiente tras un despacho parcial conservando el despacho confirmado; esta cancelación se implementó en la parte 11. Reglas operativas y su alcance están en el [diseño propuesto](fase-3/SPRINT_3_DISENO_VENTAS.md); el crédito, cobros y portal no se dan por implementados.
 
 **RF-VEN-01 — Cotizaciones (Alta).** El sistema deberá crear y consultar cotizaciones con productos, cantidades, precio, descuentos, impuestos, vigencia y estado.  
 *Criterio:* una cotización vencida no puede convertirse directamente en pedido sin revalidación.
 
-*Estado parcial (sprint 3, parte 6):* la API de cotizaciones implementa creación, consulta, emisión, aceptación y cancelación; la conversión a pedido está implementada en la parte 7. Detalles y evidencia en [cotizaciones](fase-3/SPRINT_3_COTIZACIONES.md).
 
 **RF-VEN-02 — Pedido de venta (Alta).** El sistema deberá convertir una cotización aceptada en pedido, conservando los detalles y datos comerciales.  
 *Criterio:* la conversión no duplica detalles y el pedido dispone de folio y estados definidos.
 
-*Estado parcial (sprint 3, partes 7 y 8):* conversión, consultas, confirmación y cancelación implementadas. Evidencia: `PedidoApiIT` y [documentación](fase-3/SPRINT_3_PEDIDOS.md).
 
 **RF-VEN-03 — Validar pedido (Alta).** Antes de confirmar un pedido, el backend deberá validar cliente activo, precios, descuentos, disponibilidad y crédito cuando aplique.  
 *Criterio:* cualquier fallo impide la confirmación y no deja una reserva parcial.
 
-*Estado parcial (sprint 3, parte 8):* validación y reserva de contado implementadas; crédito, excepciones y cobros no están habilitados. Véase [confirmación y reserva](fase-3/SPRINT_3_RESERVAS.md).
 
 **RF-VEN-04 — Despachos parciales (Alta).** El sistema deberá permitir preparar y confirmar uno o varios despachos de un pedido.  
 *Criterio:* cada despacho confirmado genera salidas y libera sus reservas correspondientes; el pedido conserva el estado parcial mientras existan cantidades pendientes.
 
-*Estado parcial (sprint 3, partes 9 y 10):* se registran, consultan y confirman despachos parciales o completos, actualizando inventario, kardex y estado del pedido en una transacción. La cancelación de borradores y saldos pendientes se implementó en la parte 11. Evidencia en [confirmación de despacho](fase-3/SPRINT_3_CONFIRMACION_DESPACHOS.md).
 
 **RF-VEN-05 — Factura comercial (Alta).** El sistema deberá emitir una factura comercial vinculada al pedido cuando este se encuentre completamente despachado. En el MVP se establece una factura por pedido.  
 *Criterio:* no se emite una segunda factura del mismo pedido y se mantiene explícito que no hay timbrado CFDI salvo que se implemente después.
 
-*Estado backend (sprint 3, parte 12):* emisión explícita y consulta de factura comercial interna por pedido totalmente despachado, con instantáneas, unicidad y auditoría. Cuentas por cobrar, contabilidad, CFDI y frontend integrado siguen pendientes. Evidencia en [factura comercial](fase-3/SPRINT_3_FACTURAS.md).
 
 **RF-VEN-06 — Pagos de clientes (Media).** El sistema deberá registrar cobros y aplicarlos a una o varias cuentas por cobrar mediante aplicaciones explícitas.  
 *Criterio:* solo cobros confirmados reducen saldos; ninguna aplicación supera el saldo de factura o monto disponible del cobro.
+
 
 **RF-VEN-07 — Historial del cliente (Media).** El sistema deberá mostrar a usuarios autorizados el historial de cotizaciones, pedidos, facturas y pagos del cliente.  
 *Criterio:* un cliente del portal solo accede a registros que le pertenecen.
@@ -345,26 +331,34 @@ Prioridad: **Alta** = necesaria para completar flujos principales; **Media** = r
 
 ### 5.6 Contabilidad y finanzas
 
+
 **RF-CON-01 — Plan de cuentas y periodos (Alta).** El sistema deberá gestionar cuentas contables jerárquicas y periodos abiertos/cerrados.  
 *Criterio:* código de cuenta único; las cuentas de agrupación no aceptan movimientos cuando así estén configuradas.
+
 
 **RF-CON-02 — Asientos contables (Alta).** El sistema deberá crear asientos con dos o más partidas vinculadas a cuentas contables, validando que debe y haber sean iguales.  
 *Criterio:* un asiento desbalanceado no puede contabilizarse.
 
+
 **RF-CON-03 — Contabilización y reversión (Alta).** El sistema deberá generar o preparar asientos a partir de documentos operativos validados según reglas contables configuradas, y permitir contabilizarlos en un periodo abierto. Asociará la fuente y evitará duplicados.  
 *Criterio:* reintentar la misma solicitud no genera otro asiento; los asientos contabilizados solo se corrigen mediante reversión auditada.
+
 
 **RF-CON-04 — Cuentas por pagar (Alta).** El sistema deberá generar o mantener cuentas por pagar a partir de facturas de proveedores validadas.  
 *Criterio:* cada cuenta conserva proveedor, documento origen, importe original, vencimiento y saldo.
 
+
 **RF-CON-05 — Cuentas por cobrar (Alta).** El sistema deberá generar o mantener cuentas por cobrar a partir de facturas comerciales válidas.  
 *Criterio:* cada cuenta conserva cliente, factura origen, vencimiento y saldo.
+
 
 **RF-CON-06 — Pagos a proveedores y cobros de clientes (Alta).** El sistema deberá registrar pagos/cobros y permitir aplicaciones parciales con control de saldo.  
 *Criterio:* aplicaciones de cobro y de pago son entidades separadas y deben corresponder a cliente/proveedor de la cuenta auxiliar.
 
+
 **RF-CON-07 — Estados y reportes financieros (Media).** El sistema deberá generar balance de prueba, estado de resultados, balance general y flujo de efectivo conforme a las operaciones contables implementadas.  
 *Criterio:* los reportes identifican el periodo y se calculan con los datos contables válidos; su alcance y fórmulas se documentan.
+
 
 **RF-CON-08 — Control presupuestario (Futura).** El sistema podrá registrar presupuestos por departamento y periodo, y comparar gastos contra importes presupuestados.  
 *Criterio:* se definen periodo, versión, responsable y regla de cálculo antes de activar alertas o bloqueos de gasto.
@@ -388,22 +382,22 @@ Prioridad: **Alta** = necesaria para completar flujos principales; **Media** = r
 **RF-REP-01 — Dashboard (Media).** El sistema deberá presentar indicadores de compras, ventas, inventario y finanzas según permisos.  
 *Criterio:* cada indicador identifica periodo y fuente; las fórmulas principales se documentan.
 
+
 **RF-REP-02 — Informes parametrizables (Media).** El sistema deberá permitir filtrar, ordenar y paginar catálogos y reportes; habilitar exportación PDF/CSV/XLSX cuando el formato se implemente.  
 *Criterio:* la exportación mantiene filtros, respeta permisos y registra la ejecución cuando corresponda.
 
-*Estado de implementación (Fase 2):* el catálogo de categorías permite filtros
-opcionales combinables, ordenación permitida y paginación con límites, probado
-mediante API sobre PostgreSQL aislado. Los demás catálogos, reportes y formatos
-de exportación siguen pendientes; este avance no cierra RF-REP-02.
 
 **RF-REP-03 — Análisis de gestión (Media).** El sistema deberá ofrecer reportes de rotación, clasificación ABC, rentabilidad por cliente y margen operativo conforme a definiciones documentadas.  
 *Criterio:* cada indicador define fórmula, fuentes, periodo y exclusiones; si faltan datos, se identifica el indicador como no disponible en lugar de inventar valores.
 
+
 **RF-REP-04 — Reportes y permisos (Alta).** Toda consulta o exportación deberá respetar los permisos de datos financieros, salariales y comerciales.  
 *Criterio:* un usuario sin permiso no puede obtener información protegida invocando directamente API o exportaciones.
 
+
 **RF-REP-05 — Costos de personal por departamento (Media).** El sistema deberá ofrecer un reporte de costos de personal por departamento usando los registros de nómina disponibles.  
 *Criterio:* el reporte identifica periodo, departamento y origen de los importes; solo lo consultan roles autorizados.
+
 
 **RF-SYS-01 — Validación y errores (Alta).** La API deberá validar entradas y devolver errores consistentes sin exponer trazas internas, contraseñas, SQL ni secretos.  
 *Criterio:* los errores de validación se comunican con un código/mensaje funcional y se registra detalle técnico apropiado en los logs.
@@ -421,6 +415,7 @@ de exportación siguen pendientes; este avance no cierra RF-REP-02.
 
 **RNF-04 — Concurrencia y escalabilidad (Alta).** La solución deberá soportar hasta 200 usuarios concurrentes como objetivo de evaluación, mediante pruebas de carga. El diseño permitirá añadir instancias backend si la sesión/autenticación y la infraestructura lo permiten.
 
+
 **RNF-05 — Seguridad de transporte y almacenamiento (Alta).** La comunicación externa utilizará HTTPS/TLS. Las credenciales se almacenarán con un algoritmo robusto de hash; los volúmenes o medios de datos y respaldos deberán cifrarse según las capacidades de la infraestructura.
 
 **RNF-06 — Control de acceso (Alta).** La API deberá aplicar autorización por roles/permisos en backend en cada operación protegida. Los datos financieros, salariales y de clientes estarán limitados según el rol.
@@ -437,7 +432,6 @@ de exportación siguen pendientes; este avance no cierra RF-REP-02.
 
 **RNF-12 — Pruebas (Alta).** Las pruebas unitarias deberán alcanzar como mínimo 70% de cobertura según la métrica acordada (recomendado: cobertura de líneas/instrucciones del backend). Se realizarán pruebas de integración, end-to-end, seguridad y carga.
 
-*Estado de implementación (sprint 2, parte 11):* JaCoCo mide líneas Java con las suites separadas. Surefire (incluye pruebas de contrato) cubre 290/2077 líneas, 13,96 %; integración cubre 1967/2077, 94,70 %, y la unión 1981/2077, 95,38 %. La cifra Surefire no es exclusivamente unitaria y la combinada no acredita el mínimo de cobertura unitaria. La meta y las pruebas de carga siguen pendientes; ver [medición y límites](fase-3/SPRINT_2_DISENO_INVENTARIO.md#parte-11--informes-y-medición-de-cobertura).
 
 **RNF-13 — Usabilidad (Media).** Las pantallas emplearán terminología consistente con el negocio, formularios con validaciones comprensibles, confirmación en operaciones críticas, estados de proceso visibles y mensajes de error accionables.
 
@@ -508,7 +502,7 @@ Esta decisión limita la complejidad de despliegue y permite operaciones transac
 4. **Persistencia e infraestructura:** implementaciones de repositorios, JPA/Hibernate, migraciones y conexiones externas. Implementa contratos definidos por capas superiores.
 5. **Servicios compartidos:** auditoría, autorización común, validación, reportería, errores y notificaciones. No se deben convertir en un conjunto de dependencias globales que permita saltarse los límites de los módulos.
 
-**Estado actual:** `com.techsupply.erp_backend.security` implementa autenticación, administración y errores propios de seguridad. `com.techsupply.erp_backend.common.api` implementa el formato de error, el `@RestControllerAdvice` global y contratos acotados de paginación. `com.techsupply.erp_backend.maestros` expone categorías y, desde la parte 3 de Fase 3, departamentos, proveedores y almacenes con DTO, permisos, paginación, baja lógica y auditoría; V6 también creó la tabla de productos y la parte 4 agregó su servicio/API. V7 añade el esquema inicial de compras e inventario y V8 amplía la precisión de sus costos; V9 crea las tablas SQL de conteos y ajustes con entidades JPA y reglas de dominio, y habilita la fuente de ajuste en movimientos; V10 protege el historial y valida atributos de fuentes nuevas; conteos y registro/consulta/aprobación/rechazo/aplicación de ajustes tienen servicios/API; orden y detalle tienen entidades, cálculo de dominio y API de órdenes; inventario expone consulta de existencias, lectura protegida de movimientos, alertas globales calculadas y entrada interna por recepción, y recepción ofrece registro, consulta y confirmación transaccional; `audit` registra eventos de seguridad y catálogos; `notifications` aporta la bandeja interna APP, lectura por destinatario y un publicador posterior al commit, sin productores de negocio conectados. El advice de seguridad conserva prioridad para sus endpoints. Las entidades actuales contienen anotaciones JPA y sus servicios usan repositorios Spring Data directamente. La separación más estricta por puertos y los demás módulos son diseño objetivo; no se declaran implementados por aparecer en estas vistas. Portal React integrado, CORS, Nginx/TLS, SMTP, notificaciones automáticas de negocio y jobs de despliegue/backup siguen pendientes.
+La implementación actual es un monolito modular con Seguridad, Gestión Maestra, Compras, Inventario, Ventas, Contabilidad y Reportería. La interfaz React consume las rutas disponibles. Las capacidades operativas y sus límites se especifican por operación en los [contratos API](api/README.md). Auditoría registra las acciones instrumentadas; la bandeja de notificaciones no cuenta con productores de negocio conectados. Las entidades usan JPA y los servicios dependen de repositorios Spring Data. RR. HH./nómina, crédito operativo y CFDI no cuentan con flujos operativos. CORS entre orígenes separados, TLS, respaldo y despliegue productivo requieren configuración específica del entorno.
 
 ### 8.4 Módulos del dominio
 
@@ -519,7 +513,7 @@ Esta decisión limita la complejidad de despliegue y permite operaciones transac
 | Compras | Requisiciones, autorizaciones, órdenes, recepciones, devoluciones y factura de proveedor. |
 | Inventario | Existencias por producto/almacén, cantidad reservada, movimientos, conteos, ajustes y alertas. Es el único módulo autorizado para cambiar existencias. |
 | Ventas | Cotizaciones, pedidos, validación comercial, reservas solicitadas a inventario, despachos, facturas comerciales y cobros iniciados/consultados. |
-| Contabilidad | Plan de cuentas, periodos, asientos, cuentas por cobrar/pagar y aplicación de cobros/pagos. |
+| Contabilidad | Plan de cuentas, periodos, asientos, auxiliares CxC y registro/confirmación/aplicación contable de cobros. CxP y pagos a proveedores están implementados dentro de sus límites documentados. |
 | RR. HH. y nómina | Expedientes laborales, asistencia, vacaciones, cálculo básico, aprobación y pago de nómina. |
 | Reportería | Consultas e indicadores; respeta permisos y no cambia datos operativos. |
 | Auditoría | Registro transversal de acciones críticas. Una sola definición de dominio/tabla compartida. |
@@ -570,14 +564,15 @@ El MVP puede ejecutarse con una instancia de Spring Boot y una de PostgreSQL. In
 
 ### 8.9 Diagramas de arquitectura entregados
 
-Los códigos fuente están en `docs/diagrams/arquitectura/`. Comparten estilo local y representan el diseño del sistema; `docs/diagrams/README.md` define el alcance y los comandos de validación. El estado de implementación se registra por separado:
+Los códigos fuente están en `docs/diagrams/arquitectura/`. Comparten estilo local y representan el diseño del sistema; `docs/diagrams/README.md` define el alcance y los comandos de validación. Los contratos API describen el alcance disponible por operación:
 - `01-arquitectura-contexto-contenedores.puml`: actores, interfaz, backend, módulos y base de datos.
 - `02-componentes-backend-springboot.puml`: componentes internos y dependencias.
 - `03-paquetes-java-arquitectura-capas.puml`: organización del código Java por capas/módulo.
 - `04-vista-despliegue-react-spring-postgres.puml`: nodos, artefactos y comunicaciones.
 - `05-secuencia-recepcion-compra.puml`: atomicidad de recepción e inventario.
 - `06-secuencia-venta-despacho.puml`: reserva, despacho parcial y salida.
-- `07-secuencia-contabilizacion.puml`: validación de origen, periodo, equilibrio e idempotencia.
+- `07-secuencia-contabilizacion.puml`: secuencia de contabilización de operaciones, balance y corrección mediante reversión.
+- `14-secuencia-asiento-manual.puml`: alta transaccional y consulta de borradores manuales.
 - `08-secuencia-autenticacion.puml`: login, validación Bearer, autorización y logout.
 - `../despliegue/00-despliegue-actual.puml`: entorno de desarrollo y pruebas aisladas; las demás vistas describen topologías de una o varias instancias. El estado verificable de cada entorno se consulta en su documentación operativa.
 
@@ -619,7 +614,6 @@ Los códigos fuente están en `docs/diagrams/arquitectura/`. Comparten estilo lo
 
 **CA-01 — Compra y recepción.** Dada una orden aprobada por 20 unidades, al confirmar una recepción con 18 aceptadas y 2 rechazadas, el sistema aumentará la cantidad física en 18, registrará el movimiento, conservará las cantidades rechazadas y mantendrá la orden abierta mientras exista saldo pendiente. Si la transacción falla, no cambiará parcialmente ni la existencia ni el documento.
 
-*Evidencia adicional (sprint 2, parte 12):* `FlujoCompraInventarioIT` recorre orden y recepción 20/18/2 con API y PostgreSQL; `ConfirmarRecepcionIT` cubre también rollback y recepciones concurrentes.
 
 **CA-02 — Sobreventa.** Dado un producto con cantidad física 10 y reserva 6, la disponibilidad es 4. El sistema no deberá permitir que un pedido reserve más de 4 unidades adicionales. Dos solicitudes concurrentes no deben comprometer unidades por encima de la existencia disponible.
 
@@ -627,67 +621,18 @@ Los códigos fuente están en `docs/diagrams/arquitectura/`. Comparten estilo lo
 
 **CA-04 — Pago parcial.** Dada una cuenta por cobrar de 1,000 y un cobro confirmado de 300 aplicado a la cuenta, el saldo pendiente será 700. El sistema rechazará una aplicación superior al monto disponible del cobro o al saldo de la cuenta.
 
+
 **CA-05 — Contabilización.** Un asiento con debe 1,000 y haber 950 no podrá contabilizarse. Un asiento equilibrado asociado a un periodo cerrado tampoco podrá contabilizarse. Reintentar una contabilización exitosa no generará otro asiento.
 
 **CA-06 — Autorización.** Un usuario sin permiso para ajustar inventario no podrá aplicar un ajuste enviando directamente una solicitud a la API. La denegación deberá quedar registrada según la política de auditoría.
 
-*Evidencia parcial (sprint 2, parte 8):* `AplicarAjusteIT` comprueba `401`, `403` y el evento de denegación en condiciones normales; `FlujoCompraInventarioIT` comprueba la denegación dentro del recorrido completo. La auditoría de denegación sigue la política existente de mejor esfuerzo.
 
 **CA-07 — Nómina.** Una nómina que no se encuentre aprobada no podrá pasar al pago. El neto deberá coincidir con el total de percepciones menos deducciones.
 
 **CA-08 — Reportería.** Un usuario sin permisos financieros no podrá obtener salarios, saldos contables o reportes protegidos a través de una exportación o endpoint.
 
-## 11. Trazabilidad inicial de requisitos
+## 11. Alcance implementado y límites
 
-| Grupo de requisitos | Caso de uso/proceso | Clases principales | Prueba sugerida |
-|---|---|---|---|
-| RF-MAE-04 (parcial) | Gestionar clientes | Cliente, ClienteService, ClienteController | `ClienteApiIT`, `ClienteOpenApiContractTest`, `PedidoApiIT`; cliente activo en conversión, crédito pendiente |
-| RF-MAE-02 (parcial) | Gestionar categorías de producto | CategoriaProducto; API y servicio de Gestión Maestra | CategoriaProductoIntegrationIT y MasterCatalogApiIT; consulta de productos por categoría |
-| RF-COM-03/04/05, RN-07/08/18 | Orden y recepción parcial | OrdenCompra, RecepcionCompra, InventarioService | `ConfirmarRecepcionIT`: CA-01, reintento, concurrencia y rollback |
-| RF-COM-01/02/06/07/08 | Requisición, factura y devolución | RequisicionCompra, FacturaProveedor y devolución | Pendiente de implementación y pruebas |
-| RF-INV-01/02/05/06/07 (parcial según alcance) | Existencia, movimiento, conteo, ajuste y alerta global | Existencia, MovimientoInventario, ConteoInventario, AjusteInventario | `FlujoCompraInventarioIT`, `AplicarAjusteIT`, `AlertaStockIT`; CA-01/06 |
-| RF-INV-03/04 y restantes de RF-INV-02/07 | Reservas, despachos y reportes | Inventario y Ventas | CA-02: `ConfirmarPedidoIT`; CA-03: `ConfirmarDespachoIT`; informes pendientes |
-| RF-VEN-01 a RF-VEN-04 | Cotización, pedido y despacho | Cotizacion, PedidoVenta, Despacho | `ConfirmarPedidoIT`, `ConfirmarDespachoIT`; CA-02 y CA-03 |
-| RF-VEN-05 | Factura comercial interna | FacturaVenta, DetalleFacturaVenta | `FacturaApiIT`, `FacturaMigrationIT`, `FacturaOpenApiContractTest` |
-| RF-VEN-06 a RF-VEN-09 | Cobros, historial, portal y comisiones | Módulos futuros | Pendiente de implementación y pruebas |
-| RF-CON-01 a RF-CON-08 | Contabilidad y aplicaciones | AsientoContable, DetalleAsiento, CuentaPorCobrar/Pagar, aplicaciones | CA-04, CA-05 |
-| RF-RH-01 a RF-RH-04 | RR. HH. y nómina | ExpedienteLaboral, SolicitudVacaciones, Nomina, DetalleNomina | CA-07 |
-| RF-SEG-01 a RF-SEG-04 | Seguridad | Usuario, Rol, Permiso, EventoAuditoria | CA-06, CA-08 |
-| RF-REP-01 a RF-REP-05 | Dashboard e informes | DefinicionReporte, EjecucionReporte, Indicador | CA-08 y pruebas de rendimiento |
-| RF-SYS-01 a RF-SYS-02 | Errores e integración | API, servicios compartidos y EventoAuditoria | pruebas de errores, reintentos y notificaciones |
+La API documenta el comportamiento disponible por operación en los contratos OpenAPI de [`docs/api/`](api/README.md). Las migraciones Flyway definen el esquema ejecutable y [`database/modelo.dbml`](../database/modelo.dbml) describe el modelo objetivo. La presencia de un requisito en esta especificación o de un elemento en un diagrama no implica que esté implementado.
 
-La matriz completa de trazabilidad debe ampliarse cuando se creen los identificadores finales de todos los diagramas, endpoints y pruebas. No se considera completa hasta que cada requisito de prioridad Alta tenga al menos un caso de prueba identificado.
-
-## 12. Riesgos, pendientes y criterios de cierre
-
-### 12.1 Riesgos principales
-
-- El alcance del caso es amplio para un proyecto académico y las fases/fechas del enunciado deben reconciliarse con el número de sprints.
-- Los diagramas anteriores deben permanecer sincronizados con este SRS: clases, procesos, componentes y despliegue.
-- La integración fiscal, transportistas, bancos, nómina fiscal y disponibilidad de producción no se deben prometer como funcionalidad implementada sin trabajo específico.
-- Las reglas de simultaneidad del inventario y la idempotencia deben probarse con operaciones concurrentes, no solo con pruebas manuales secuenciales.
-- Los umbrales de reportes, carga y disponibilidad requieren condiciones de prueba reproducibles.
-
-### 12.2 Puntos por validar con el docente/equipo
-
-1. Confirmar si el requisito de “máximo una hora de mantenimiento mensual” se refiere solo a mantenimiento programado o al total de indisponibilidad.
-2. Confirmar cuáles módulos deben ser implementados funcionalmente y cuáles pueden quedar como diseño/futuras ampliaciones.
-3. Definir los detalles de autenticación del portal de clientes y validar sus pantallas mínimas; el alcance base incluye consultar catálogo, crear pedidos y consultar estados propios.
-4. Definir frecuencia/retención de respaldos y objetivo de recuperación; la especificación original no aporta RPO/RTO.
-5. Definir el significado y fórmula de los indicadores de rentabilidad, margen operativo, rotación y productos obsoletos.
-6. Definir el mecanismo de token/sesión de Spring Security y las medidas CSRF si se utilizan cookies.
-
-### 12.3 Criterios para considerar aprobado el SRS
-
-- Alcance dentro/fuera documentado y aprobado.
-- Requisitos funcionales identificados con criterios de aceptación verificables.
-- Requisitos no funcionales medibles o marcados como pendientes de validación.
-- Reglas de negocio coherentes con los diagramas lógicos y procesos.
-- Arquitectura seleccionada y justificada.
-- Diagramas PlantUML generados y revisados visualmente.
-- Trazabilidad inicial entre requisitos, procesos, clases y pruebas.
-- Lista de supuestos y decisiones por validar aceptada por el equipo/docente.
-
----
-
-**Fin del documento SRS-TSS-ERP-001, versión 1.1 — propuesta para validación académica.**
+No forman parte de las capacidades operativas actuales: recursos humanos y nómina, crédito operativo, CFDI/timbrado, procesamiento automático de facturas históricas, reversión de cobros o pagos y conciliación bancaria. CORS para dominios separados, TLS, despliegue productivo, respaldo y objetivos de disponibilidad/carga requieren configuración y validación en el entorno de destino.

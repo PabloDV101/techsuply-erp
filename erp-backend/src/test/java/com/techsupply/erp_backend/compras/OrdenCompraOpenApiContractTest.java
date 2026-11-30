@@ -22,7 +22,7 @@ class OrdenCompraOpenApiContractTest {
     @Test void routesParametersAndDtosMatchContract() throws Exception {
         LoaderOptions options = new LoaderOptions(); options.setAllowDuplicateKeys(false);
         Map<String,Object> root;
-        try (var in = Files.newInputStream(Path.of(System.getProperty("basedir", "."), "..", "docs", "api", "openapi-sprint-1-maestros-compras.yaml"))) {
+        try (var in = Files.newInputStream(Path.of(System.getProperty("basedir", "."), "..", "docs", "api", "openapi-maestros-compras.yaml"))) {
             root = new Yaml(new SafeConstructor(options)).load(in);
         }
         Map<String,Object> paths = map(root.get("paths"));

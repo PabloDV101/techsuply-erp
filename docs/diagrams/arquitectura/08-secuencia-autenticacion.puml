@@ -1,5 +1,6 @@
 @startuml TSS_Secuencia_Auth
 !include ../_estilo.iuml
+skinparam maxMessageSize 150
 title TechSupply Solutions — Secuencia de autenticación
 autonumber
 actor "Cliente HTTP" as Client

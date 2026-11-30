@@ -15,7 +15,7 @@ Vendedor -- Cancelar
 Confirmar ..> Condiciones : <<include>>
 Confirmar ..> Disponibilidad : <<include>>
 Credito ..> Confirmar : <<extend>> [venta a crédito]
-note bottom of Cancelar
+note right of Cancelar
   Se libera la reserva del saldo pendiente.
   Los despachos confirmados se conservan.
 end note

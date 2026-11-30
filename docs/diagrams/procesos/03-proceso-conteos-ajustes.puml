@@ -9,38 +9,38 @@ start
 |Modulo de inventario|
 :Consultar cantidad registrada;
 :Comparar cantidad fisica y cantidad del sistema;
-if (¿Hay diferencias?) then (Si)
+if (¿Hay diferencias?) then ([Si])
   :Cerrar conteo sin modificar existencias;
   :Crear solicitud de ajuste con motivo;
   :Calcular diferencia por producto;
   |Aprobador autorizado|
   :Revisar conteo, diferencia y motivo;
-  if (¿Autoriza ajuste?) then (Si)
+  if (¿Autoriza ajuste?) then ([Si])
     |Modulo de inventario|
     :Validar permiso, solicitante y estado pendiente;
     :Guardar aprobacion, actor, fecha y auditoria;
     :Iniciar transaccion de aplicación;
     :Bloquear ajuste, conteo y existencia;
     :Validar permiso, vigencia y reservas;
-    if (¿Aplicación válida?) then (Si)
+    if (¿Aplicación válida?) then ([Si])
       :Aplicar diferencia a cantidad fisica;
       :Registrar movimiento de ajuste;
       :Vincular movimiento al detalle de ajuste;
       :Registrar usuario y auditoria;
       :Confirmar transaccion;
       stop
-    else (No)
+    else ([No])
       :Revertir aplicación por conflicto;
       :Conservar ajuste aprobado y trazabilidad;
       stop
     endif
-  else (No)
+  else ([No])
     |Modulo de inventario|
     :Registrar rechazo, actor, fecha y auditoria;
     :Conservar motivo y conteo para consulta;
     stop
   endif
-else (No)
+else ([No])
   :Cerrar conteo sin modificar existencias;
   :Registrar resultado del conteo;
   stop
