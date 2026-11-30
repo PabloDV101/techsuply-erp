@@ -20,7 +20,7 @@ Las áreas no equivalen al alcance total previsto en la especificación: nómina
 
 ## Seguridad y errores
 
-Las rutas protegidas usan token Bearer. Autenticación y permisos se validan en el backend; permisos de lectura y escritura son independientes. Las respuestas de error usan `status`, `code` y `message`. Un `401` de autenticación incluye `WWW-Authenticate: Bearer`.
+Las rutas protegidas usan token Bearer. Autenticación y permisos se validan en el backend; permisos de lectura y escritura son independientes. Las respuestas de error usan `status`, `code` y `message`. En los errores 4xx (salvo 403) `message` contiene el motivo de negocio, p. ej. `La cotización debe estar aceptada y vigente`; los 403 y 5xx usan textos genéricos para no exponer detalles internos. Un `401` de autenticación incluye `WWW-Authenticate: Bearer`.
 
 ## Validación de contratos
 

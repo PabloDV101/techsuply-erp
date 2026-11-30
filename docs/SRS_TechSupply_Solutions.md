@@ -2,7 +2,7 @@
 
 **Proyecto:** Sistema ERP para Distribuidora TechSupply Solutions  
 **Identificador:** SRS-TSS-ERP-001  
-**Versión:** 1.2 — especificación funcional consolidada
+**Versión:** 1.3 — especificación funcional consolidada (entrega final)
 **Fecha:** 11 de octubre de 2026  
 **Revisión documental:** 28 de noviembre de 2026
 **Estado:** Referencia funcional del producto
@@ -17,7 +17,7 @@
 | Documento | Especificación de Requisitos de Software (SRS) |
 | Producto | TechSupply Solutions ERP |
 | Identificador | SRS-TSS-ERP-001 |
-| Versión | 1.0 |
+| Versión | 1.3 |
 | Estado | Referencia funcional del producto |
 | Fuente primaria | Narrativa y especificación académica del proyecto proporcionadas por el usuario |
 | Arquitectura | Monolito modular en capas |
@@ -564,17 +564,12 @@ El MVP puede ejecutarse con una instancia de Spring Boot y una de PostgreSQL. In
 
 ### 8.9 Diagramas de arquitectura entregados
 
-Los códigos fuente están en `docs/diagrams/arquitectura/`. Comparten estilo local y representan el diseño del sistema; `docs/diagrams/README.md` define el alcance y los comandos de validación. Los contratos API describen el alcance disponible por operación:
-- `01-arquitectura-contexto-contenedores.puml`: actores, interfaz, backend, módulos y base de datos.
-- `02-componentes-backend-springboot.puml`: componentes internos y dependencias.
-- `03-paquetes-java-arquitectura-capas.puml`: organización del código Java por capas/módulo.
-- `04-vista-despliegue-react-spring-postgres.puml`: nodos, artefactos y comunicaciones.
-- `05-secuencia-recepcion-compra.puml`: atomicidad de recepción e inventario.
-- `06-secuencia-venta-despacho.puml`: reserva, despacho parcial y salida.
-- `07-secuencia-contabilizacion.puml`: secuencia de contabilización de operaciones, balance y corrección mediante reversión.
-- `14-secuencia-asiento-manual.puml`: alta transaccional y consulta de borradores manuales.
-- `08-secuencia-autenticacion.puml`: login, validación Bearer, autorización y logout.
-- `../despliegue/00-despliegue-actual.puml`: entorno de desarrollo y pruebas aisladas; las demás vistas describen topologías de una o varias instancias. El estado verificable de cada entorno se consulta en su documentación operativa.
+Las fuentes PlantUML están en `docs/diagrams/`, organizadas por vista del modelo 4 + 1 y limitadas a lo implementado; las imágenes están en [`docs/diagramas-renderizados/`](diagramas-renderizados/README.md):
+- `1-escenarios/`: casos de uso general y por área, con cobertura de los endpoints implementados.
+- `2-logica/`: paquetes del dominio, clases generadas del esquema real (56 tablas) y estados de los 14 documentos.
+- `3-procesos/`: actividades por proceso y secuencias de autenticación, recepción, reserva concurrente, despacho, facturación, cobro, cancelación, ajuste, pago y exportación.
+- `4-desarrollo/`: capas, componentes e interfaces, dependencias entre paquetes Java, estructura de módulo y patrones de diseño.
+- `5-fisica/`: despliegue de desarrollo (verificado) y de producción (propuesto).
 
 ### 8.10 Correspondencia con el modelo 4 + 1
 
@@ -635,4 +630,6 @@ Los códigos fuente están en `docs/diagrams/arquitectura/`. Comparten estilo lo
 
 La API documenta el comportamiento disponible por operación en los contratos OpenAPI de [`docs/api/`](api/README.md). Las migraciones Flyway definen el esquema ejecutable y [`database/modelo.dbml`](../database/modelo.dbml) describe el modelo objetivo. La presencia de un requisito en esta especificación o de un elemento en un diagrama no implica que esté implementado.
 
-No forman parte de las capacidades operativas actuales: recursos humanos y nómina, crédito operativo, CFDI/timbrado, procesamiento automático de facturas históricas, reversión de cobros o pagos y conciliación bancaria. CORS para dominios separados, TLS, despliegue productivo, respaldo y objetivos de disponibilidad/carga requieren configuración y validación en el entorno de destino.
+El estado de cada requisito (implementado, parcial o no implementado), con su código y pruebas, se mantiene en la [matriz de trazabilidad](MATRIZ_TRAZABILIDAD.md); la arquitectura implementada se describe en el [SAD](SAD_TechSupply_Solutions.md).
+
+No forman parte de las capacidades operativas actuales: recursos humanos y nómina, requisiciones, devoluciones a proveedor, portal de clientes, crédito operativo, control presupuestario, CFDI/timbrado, notificaciones por correo/SMS, procesamiento automático de facturas históricas, reversión de cobros o pagos y conciliación bancaria. CORS para dominios separados, TLS, despliegue productivo, respaldo y objetivos de disponibilidad/carga requieren configuración y validación en el entorno de destino.
