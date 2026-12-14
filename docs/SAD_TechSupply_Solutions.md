@@ -247,7 +247,7 @@ Las funciones puras se prueban sin Spring ni base de datos (`TipoFolioTest`, `Ha
 **Limitaciones conocidas (prototipo):**
 - Sin implementar: RR. HH./nómina, requisiciones automáticas, devoluciones a proveedor, crédito operativo de clientes, portal de clientes, control presupuestario, CFDI/timbrado, notificaciones por email/SMS, códigos de barras.
 - TLS, respaldos automatizados y alta disponibilidad se describen pero no se configuran en el repositorio.
-- La cobertura de pruebas *unitarias aisladas* es 18,6 %; la lógica transaccional se prueba con integración real sobre PostgreSQL (decisión deliberada: los *mocks* ocultarían errores de bloqueos y restricciones).
+- La cobertura de pruebas *unitarias aisladas* es 45,8 %, por debajo del 70 % que pide la rúbrica; la lógica transaccional se prueba con integración real sobre PostgreSQL (decisión deliberada: los *mocks* ocultarían errores de bloqueos y restricciones).
 - La prueba de carga usa datos sintéticos de lectura; no mide escrituras concurrentes masivas.
 
 **Evolución recomendada:** módulo de RR. HH. siguiendo la plantilla de paquetes; publicar contratos con Springdoc/Swagger UI; caché de lectura para catálogos; separación del dashboard a réplicas de lectura si crece el volumen.

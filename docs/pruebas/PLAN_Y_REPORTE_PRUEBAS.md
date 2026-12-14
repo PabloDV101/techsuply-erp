@@ -126,4 +126,5 @@ Con 200 usuarios: consultas bajo 2 s en 3 188/3 200 (99,6 %; máx. 2,43 s); repo
 - Pruebas de interfaz automatizadas de extremo a extremo con navegador: no forman parte de la suite (las capturas se generaron con Playwright solo como evidencia visual).
 - Pruebas en navegadores distintos de Chromium.
 - Restauración de respaldos (RNF-16) y TLS: dependen del entorno de producción.
-- CI: el *workflow* está configurado pero su primera ejecución ocurrirá al subir los cambios a GitHub.
+
+**CI (ejecutado):** el *workflow* de GitHub Actions corre en cada *pull request* y en cada *push* a `main`, `develop` e `integracion`. La ejecución de `main` tras el PR #3 falló; el PR #4 aisló la base de datos de `FacturaApiIT` (D-11) y la [ejecución posterior en `main`](https://github.com/PabloDV101/techsuply-erp/actions/runs/46336166959) (commit `0f12798`, 29/11/2026) terminó correctamente: 331 pruebas unitarias y 233 de integración en el backend, y 23 en el frontend, sin fallos.
