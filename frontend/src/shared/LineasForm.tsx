@@ -45,7 +45,7 @@ export default function LineasForm({ control, register, setValue, errors }: Prop
           <TextField label="Cantidad" type="number" size="small" slotProps={{ htmlInput: { min: 0, step: '0.001' } }}
             error={!!errors.detalles?.[index]?.cantidad} helperText={errors.detalles?.[index]?.cantidad?.message}
             {...register(`detalles.${index}.cantidad`, { validate: (value) => /^\d{1,11}(?:\.\d{1,3})?$/.test(value) && Number(value) > 0 || 'Cantidad positiva, hasta 3 decimales' })} />
-          <TextField label="Precio unitario" type="number" size="small" slotProps={{ htmlInput: { min: 0, step: '0.01' } }}
+          <TextField label="Precio unitario" type="number" size="small" slotProps={{ htmlInput: { min: 0, step: '0.01' }, inputLabel: { shrink: true } }}
             error={!!errors.detalles?.[index]?.precioUnitario} helperText={errors.detalles?.[index]?.precioUnitario?.message}
             {...register(`detalles.${index}.precioUnitario`, { validate: (value) => /^\d{1,12}(?:\.\d{1,2})?$/.test(value) || 'Hasta 2 decimales' })} />
           <TextField label="Descuento %" type="number" size="small" slotProps={{ htmlInput: { min: 0, max: 100, step: '0.01' } }}

@@ -4,7 +4,7 @@ import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, 
 import { http, errorMessage } from '../../../api/http'
 import { PATHS } from '../../../config/contract'
 import { normalizePage } from '../../../shared/api'
-import { num, productoLabel } from '../../../shared/format'
+import { fecha, num, productoLabel } from '../../../shared/format'
 import { useNotify } from '../../../shared/Notify'
 import { useLookup } from '../../../shared/api'
 
@@ -70,7 +70,7 @@ export default function AjusteFormDialog({ onClose }: { onClose: () => void }) {
           <Alert severity="info">Solo se incluyen diferencias de un conteo cerrado. El ajuste requiere aprobación de otro usuario y no cambia existencias hasta aplicarse.</Alert>
           <TextField select label="Conteo cerrado" size="small" value={countId} onChange={(e) => { setCountId(e.target.value); setCosts({}) }} disabled={countsQuery.isLoading}>
             <MenuItem value="">Selecciona un conteo</MenuItem>
-            {counts.map((c) => <MenuItem key={c.id} value={String(c.id)}>{c.folio} · almacén {c.almacenId} · {c.fechaProgramada}</MenuItem>)}
+            {counts.map((c) => <MenuItem key={c.id} value={String(c.id)}>{c.folio} · almacén {c.almacenId} · {fecha(c.fechaProgramada)}</MenuItem>)}
           </TextField>
           {countPages > 1 && <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             <Button size="small" disabled={countsPage === 0 || !!countId} onClick={() => setCountsPage((page) => page - 1)}>Página anterior</Button>

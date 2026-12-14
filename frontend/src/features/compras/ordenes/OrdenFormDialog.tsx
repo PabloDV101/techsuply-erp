@@ -133,7 +133,7 @@ export default function OrdenFormDialog({ onClose }: { onClose: () => void }) {
               <TextField label="Cantidad" type="number" size="small" slotProps={{ htmlInput: { min: 0, step: '0.001' } }}
                 error={!!errors.detalles?.[index]?.cantidad} helperText={errors.detalles?.[index]?.cantidad?.message}
                 {...register(`detalles.${index}.cantidad`, { validate: (value) => precision(value, 11, 3, true) })} />
-              <TextField label="Precio unitario" type="number" size="small" slotProps={{ htmlInput: { min: 0, step: '0.01' } }}
+              <TextField label="Precio unitario" type="number" size="small" slotProps={{ htmlInput: { min: 0, step: '0.01' }, inputLabel: { shrink: true } }}
                 error={!!errors.detalles?.[index]?.precioUnitario} helperText={errors.detalles?.[index]?.precioUnitario?.message}
                 {...register(`detalles.${index}.precioUnitario`, { validate: (value) => precision(value, 12, 2) })} />
               <TextField label="Descuento %" type="number" size="small" slotProps={{ htmlInput: { min: 0, max: 100, step: '0.01' } }}

@@ -50,7 +50,7 @@ public class ClienteService {
     @PreAuthorize("hasAuthority('MAESTROS_CLIENTES_LEER')")
     public PageResponse<ClienteResponse> listar(int page, int size, MasterCatalogSearchCriteria criteria) {
         var pageable = PageRequests.of(page, size, "id", "asc", Map.of("id", "id"));
-        return PageResponse.from(clientes.findAll(MasterCatalogSpecifications.matching(criteria), pageable), ClienteService::response);
+        return PageResponse.from(clientes.findAll(MasterCatalogSpecifications.matching(criteria, "nombreRazonSocial"), pageable), ClienteService::response);
     }
     @Transactional
     @PreAuthorize("hasAuthority('MAESTROS_CLIENTES_ADMIN')")

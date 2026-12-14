@@ -52,10 +52,11 @@ public class CategoriaProductoController {
         @RequestParam(defaultValue = "asc") String direction,
         @RequestParam(required = false) String codigo,
         @RequestParam(required = false) String nombre,
+        @RequestParam(required = false) String buscar,
         @RequestParam(required = false) String activa,
         @RequestParam(required = false) Long categoriaPadreId) {
         return service.listar(page, size, sort, direction,
-            CategoriaSearchCriteria.from(codigo, nombre, activa, categoriaPadreId));
+            CategoriaSearchCriteria.from(codigo, nombre, buscar, activa, categoriaPadreId));
     }
 
     @PutMapping("/{id}")

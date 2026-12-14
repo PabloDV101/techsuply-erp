@@ -49,7 +49,7 @@ Verificar que los flujos de negocio de los 7 módulos funcionan de extremo a ext
 | CP-23 | RNF-18 | Formato de importes en la interfaz | Frontend | `23,000.00` (es-MX), sin pérdida de precisión | `format.test.ts` | ✅ |
 | CP-24 | RNF-15 | Migraciones V1–V25 sobre base vacía | Integración | Esquema válido para Hibernate | `*MigrationIT`, `ErpBackendApplicationIT` | ✅ |
 
-La lista completa (564 pruebas backend) está en los reportes `erp-backend/target/surefire-reports/` y `target/failsafe-reports/` tras ejecutar `./mvnw verify`.
+La lista completa (565 pruebas backend) está en los reportes `erp-backend/target/surefire-reports/` y `target/failsafe-reports/` tras ejecutar `./mvnw verify`.
 
 ## 4. Reporte de ejecución
 
@@ -68,6 +68,8 @@ La lista completa (564 pruebas backend) está en los reportes `erp-backend/targe
 | `python3 tools/performance/medir_backend.py --rounds 8` + `verificar_evidencia.py` | Ver §6; evidencia recalculada y coherente |
 
 Línea base antes de la auditoría (mismo día): 105 unitarias + 230 de integración, todas en verde.
+
+**Actualización del 14/12/2026** (asiento de despacho D-12, búsqueda parcial en catálogos y fechas dd/mm/aaaa): `./mvnw -B -Pcoverage verify` ejecutó 331 unitarias y 234 de integración sin fallos; `npm test`, 29/29 en 8 archivos (incluye D-16); lint y build sin advertencias; 9 contratos OpenAPI válidos. Cobertura de líneas: 96,7 % combinada (4 523 / 4 676), 94,7 % solo integración y 45,9 % solo unitarias. Las tablas de esta sección conservan la medición del 29/11/2026. Además se recorrieron en Chromium, con idioma inglés de EE. UU., los siete pasos de la demostración.
 
 ### 4.2 Cobertura de código (JaCoCo, backend)
 
@@ -107,6 +109,11 @@ Línea base antes de la auditoría (mismo día): 105 unitarias + 230 de integrac
 | D-09 | Bundle de 1 095 kB con advertencia de tamaño | Baja (rendimiento) | *Code-splitting* por ruta (`React.lazy`) | `npm run build` sin advertencia |
 | D-10 | Código muerto (página de crédito no enrutada, recursos de plantilla Vite) y 15 advertencias de lint | Baja | Eliminados / refactor de exportaciones | `npm run lint` limpio |
 | D-11 | `FacturaApiIT` cerraba el periodo contable del día en la base compartida; según el orden de las clases (distinto en CI y en clones limpios), 30 pruebas posteriores fallaban con "La fecha del movimiento requiere un periodo abierto" | Media (pruebas no deterministas) | La clase usa su propio contenedor PostgreSQL; prueba de guarda `usaUnaBaseDeDatosAislada` | Suite completa en el orden local y en un clon limpio |
+| D-12 | El asiento automático al confirmar un despacho estaba invertido: cargaba Inventario y abonaba Costo de ventas. La prueba solo comparaba los totales de debe y haber, que cuadraban igual | Alta (estados financieros incorrectos) | Se corrigen las cuentas en `contabilizarDespacho` | `ConfirmarDespachoIT.criterioCa03CuatroDeDiezUnidades` comprueba el importe de cada cuenta |
+| D-13 | Rotación de inventario mostraba "undefined — descripción" en lugar del SKU y el nombre | Baja | La tabla usa `productoLabel`, como las demás pantallas | Recorrido en navegador |
+| D-14 | Contabilidad → Configuración mostraba vacías las cuentas de factura de proveedor aunque estuvieran guardadas: la pantalla no leía las claves por concepto del contrato | Media | `ConfiguracionContableTab` lee `IVA_ACREDITABLE` y `CUENTAS_POR_PAGAR` | Recorrido en navegador |
+| D-15 | La etiqueta "Precio unitario" se encimaba con el precio al elegir un producto en cotizaciones y órdenes | Baja | Etiqueta siempre elevada | Recorrido en navegador |
+| D-16 | Tras confirmar un despacho parcial, la pantalla indicaba que el pedido no tenía cantidades pendientes: restaba lo despachado de una reserva que el servidor ya había descontado | Alta | Mismo cálculo que `DespachoService.validarLineas`, en `pendientes.ts` | `pendientes.test.ts` y recorrido en navegador |
 
 ## 6. Pruebas de rendimiento y carga
 
@@ -126,4 +133,5 @@ Con 200 usuarios: consultas bajo 2 s en 3 188/3 200 (99,6 %; máx. 2,43 s); repo
 - Pruebas de interfaz automatizadas de extremo a extremo con navegador: no forman parte de la suite (las capturas se generaron con Playwright solo como evidencia visual).
 - Pruebas en navegadores distintos de Chromium.
 - Restauración de respaldos (RNF-16) y TLS: dependen del entorno de producción.
-- CI: el *workflow* está configurado pero su primera ejecución ocurrirá al subir los cambios a GitHub.
+
+**CI (ejecutado):** el *workflow* de GitHub Actions corre en cada *pull request* y en cada *push* a `main`, `develop` e `integracion`. La ejecución de `main` tras el PR #3 falló; el PR #4 aisló la base de datos de `FacturaApiIT` (D-11) y la [ejecución posterior en `main`](https://github.com/PabloDV101/techsuply-erp/actions/runs/46336166959) (commit `0f12798`, 29/11/2026) terminó correctamente: 331 pruebas unitarias y 233 de integración en el backend, y 23 en el frontend, sin fallos.

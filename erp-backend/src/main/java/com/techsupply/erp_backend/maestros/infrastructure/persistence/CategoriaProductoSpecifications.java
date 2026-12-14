@@ -19,7 +19,10 @@ public final class CategoriaProductoSpecifications {
             }
             if (criteria.nombre() != null) {
                 predicates.add(builder.like(builder.lower(root.get("nombre")),
-                    "%" + escapeLike(criteria.nombre()) + "%", '\\'));
+                    "%" + BusquedaParcial.escapeLike(criteria.nombre()) + "%", '\\'));
+            }
+            if (criteria.buscar() != null) {
+                predicates.add(BusquedaParcial.en(root, builder, criteria.buscar(), "codigo", "nombre"));
             }
             if (criteria.activa() != null) {
                 predicates.add(builder.equal(root.get("activa"), criteria.activa()));
@@ -29,9 +32,5 @@ public final class CategoriaProductoSpecifications {
             }
             return builder.and(predicates.toArray(Predicate[]::new));
         };
-    }
-
-    private static String escapeLike(String value) {
-        return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
     }
 }

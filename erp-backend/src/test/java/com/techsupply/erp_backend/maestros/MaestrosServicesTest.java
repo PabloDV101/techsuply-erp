@@ -138,17 +138,18 @@ class MaestrosServicesTest {
         }
 
         @Test void listarValidaFiltrosAntesDeConsultar() {
-            status(() -> service.listar(0, 20, "id", "asc", "  ", null, null), HttpStatus.BAD_REQUEST);
-            status(() -> service.listar(0, 20, "id", "asc", null, 0L, null), HttpStatus.BAD_REQUEST);
-            status(() -> service.listar(0, 20, "id", "asc", null, null, "si"), HttpStatus.BAD_REQUEST);
-            status(() -> service.listar(0, 20, "precio", "asc", null, null, null), HttpStatus.BAD_REQUEST);
+            status(() -> service.listar(0, 20, "id", "asc", "  ", null, null, null), HttpStatus.BAD_REQUEST);
+            status(() -> service.listar(0, 20, "id", "asc", null, null, 0L, null), HttpStatus.BAD_REQUEST);
+            status(() -> service.listar(0, 20, "id", "asc", null, null, null, "si"), HttpStatus.BAD_REQUEST);
+            status(() -> service.listar(0, 20, "precio", "asc", null, null, null, null), HttpStatus.BAD_REQUEST);
+            status(() -> service.listar(0, 20, "id", "asc", null, " ", null, null), HttpStatus.BAD_REQUEST);
 
             Producto p = conId(new Producto(), 1L);
             p.setSku("A"); p.setCategoria(categoria);
             p.setPrecioLista(BigDecimal.ONE); p.setCostoReferencia(BigDecimal.ONE); p.setTasaImpuesto(BigDecimal.ZERO);
             p.setPuntoReorden(BigDecimal.ZERO); p.setCantidadReorden(BigDecimal.ZERO);
             when(products.findAll(any(Specification.class), any(Pageable.class))).thenReturn(new PageImpl<>(List.of(p)));
-            var page = service.listar(0, 20, "sku", "desc", "a", 3L, "true");
+            var page = service.listar(0, 20, "sku", "desc", "a", "a", 3L, "true");
             assertThat(page.content()).extracting(ProductoResponse::sku).containsExactly("A");
         }
     }

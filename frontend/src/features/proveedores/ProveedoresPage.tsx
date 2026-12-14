@@ -27,6 +27,6 @@ export default function ProveedoresPage() {
     <CrudPage title="Proveedores" singular="Proveedor" endpoint={PATHS.proveedores}
       readPermission={PERM.proveedoresLeer} writePermission={PERM.proveedorWrite}
       fields={fields} columns={columns}
-      filters={[{ queryParam: 'codigo', label: 'Código exacto', placeholder: 'Código' }]} />
+      filters={[{ queryParam: 'buscar', label: 'Buscar por código o nombre', placeholder: 'Escribe parte del código o nombre' }]} />
   )
 }

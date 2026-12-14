@@ -102,6 +102,18 @@ Qué agrega (sin tocar usuarios, roles ni permisos existentes):
 
 Los documentos se crean con las mismas reglas que el backend (folios de sus secuencias, promedio ponderado, redondeo e integración contable) y pasan todos los triggers de integridad. La historia se carga una sola vez; volver a ejecutar el script solo completa catálogos faltantes. Al terminar, el script comprueba que las existencias cuadren con el kardex y que todos los asientos estén balanceados; si algo no cuadra, revierte la transacción completa. No genera eventos de auditoría porque no son acciones reales de usuarios.
 
+### Datos para la presentación
+
+[`database/demo_presentacion.sql`](../database/demo_presentacion.sql) completa lo anterior para recorrer el sistema de principio a fin. Requiere los dos scripts previos y se carga igual, con la contraseña de las cuentas de prueba en una variable de entorno (el repositorio no contiene ninguna):
+
+```bash
+read -rs DEMO_CLAVE && export DEMO_CLAVE   # 12 a 72 caracteres
+docker exec -i -e DEMO_CLAVE <contenedor-postgres> psql -U <usuario> -d <base> -v ON_ERROR_STOP=1 < database/demo_presentacion.sql
+unset DEMO_CLAVE
+```
+
+Agrega los periodos contables que falten del mes en curso y del siguiente; clasificaciones de margen y flujo; seis roles y seis cuentas `*.demo` sin permisos de administración; tres juegos de artículos sin existencias (A y B para ensayar, P para presentar); compras y ventas del mes si no hay ninguna, y capital inicial, cobros, facturas de proveedor y un pago de muestra. Es repetible: no duplica datos. Al repetirlo con `DEMO_CLAVE` solo restablece la contraseña y el bloqueo de esas seis cuentas; sin la variable no crea ni modifica cuentas. Úsalo solo en bases locales o de prueba.
+
 ## Límites de ejecución
 
 La configuración descrita es para desarrollo local. No configura TLS, CORS para dominios separados, proxy productivo, copias de seguridad, monitoreo, correo ni despliegue de alta disponibilidad.

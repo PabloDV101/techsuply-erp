@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField } from '@mui/material'
+import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle } from '@mui/material'
 import { http, errorMessage } from '../../../api/http'
 import { PATHS } from '../../../config/contract'
 import { idValue } from '../../../shared/api'
@@ -10,6 +10,7 @@ import { emptyLine, type DocValues } from '../../../shared/lineas'
 import { today } from '../../../shared/format'
 import { useNotify } from '../../../shared/Notify'
 import { ClienteSelect } from '../../../shared/selects'
+import CampoFecha from '../../../shared/CampoFecha'
 
 export default function DocFormDialog({ onClose }: { onClose: () => void }) {
   const qc = useQueryClient()
@@ -55,9 +56,10 @@ export default function DocFormDialog({ onClose }: { onClose: () => void }) {
             <Controller name="clienteId" control={control} rules={{ required: 'Elige un cliente' }} render={({ field, fieldState }) => (
               <ClienteSelect required value={field.value} onChange={field.onChange} error={!!fieldState.error} helperText={fieldState.error?.message} />
             )} />
-            <TextField label="Vigente hasta" type="date" size="small" required slotProps={{ inputLabel: { shrink: true } }}
-              error={!!errors.vigenciaHasta} helperText={errors.vigenciaHasta?.message}
-              {...register('vigenciaHasta', { required: 'Indica el último día de vigencia' })} />
+            <Controller name="vigenciaHasta" control={control} rules={{ required: 'Indica el último día de vigencia' }} render={({ field, fieldState }) => (
+              <CampoFecha label="Vigente hasta" size="small" required value={field.value} onChange={field.onChange} onBlur={field.onBlur}
+                error={!!fieldState.error} helperText={fieldState.error?.message} />
+            )} />
           </Box>
           <LineasForm control={control} register={register} setValue={setValue} errors={errors} />
         </DialogContent>

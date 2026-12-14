@@ -33,7 +33,7 @@ Seguridad, catálogos, compras, inventario, ventas, contabilidad y reportería. 
 | Plan, casos y reporte de pruebas (incluye carga) | [docs/pruebas/PLAN_Y_REPORTE_PRUEBAS.md](docs/pruebas/PLAN_Y_REPORTE_PRUEBAS.md) |
 | Matriz de trazabilidad requisitos → código → pruebas | [docs/MATRIZ_TRAZABILIDAD.md](docs/MATRIZ_TRAZABILIDAD.md) |
 | Presentación ejecutiva | [docs/PRESENTACION_EJECUTIVA.md](docs/PRESENTACION_EJECUTIVA.md) |
-| Scripts SQL | Migraciones Flyway en `erp-backend/src/main/resources/db/migration/` · datos demo en [`database/demo_seed.sql`](database/demo_seed.sql) (catálogos y configuración) y [`database/demo_datos_prueba.sql`](database/demo_datos_prueba.sql) (historia operativa de 5 meses) |
+| Scripts SQL | Migraciones Flyway en `erp-backend/src/main/resources/db/migration/` · datos demo en [`database/demo_seed.sql`](database/demo_seed.sql) (catálogos y configuración) y [`database/demo_datos_prueba.sql`](database/demo_datos_prueba.sql) (historia operativa de 5 meses) · datos para la presentación [`database/demo_presentacion.sql`](database/demo_presentacion.sql) |
 
 - [Instalación, configuración y demostración local](docs/INSTALACION_Y_USO_LOCAL.md)
 - [Contratos HTTP/OpenAPI](docs/api/README.md)

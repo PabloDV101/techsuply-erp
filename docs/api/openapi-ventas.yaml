@@ -18,6 +18,10 @@ paths:
       parameters:
       - $ref: '#/components/parameters/Page'
       - $ref: '#/components/parameters/Size'
+      - name: buscar
+        in: query
+        description: Texto parcial en código o nombre, sin distinguir mayúsculas ni acentos.
+        schema: { type: string, minLength: 1, maxLength: 100 }
       - $ref: '#/components/parameters/Activo'
       responses:
         '200':

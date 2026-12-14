@@ -35,6 +35,7 @@ export default function ClientesPage() {
   return (
     <CrudPage title="Clientes" singular="Cliente" endpoint={PATHS.clientes}
       readPermission={PERM.clientesLeer} writePermission={PERM.clienteWrite}
-      fields={fields} columns={columns} />
+      fields={fields} columns={columns}
+      filters={[{ queryParam: 'buscar', label: 'Buscar por código o nombre', placeholder: 'Escribe parte del código o nombre' }]} />
   )
 }

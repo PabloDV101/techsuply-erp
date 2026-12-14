@@ -7,6 +7,7 @@ import { idValue } from '../../../shared/api'
 import { useNotify } from '../../../shared/Notify'
 import { today } from '../../../shared/format'
 import { AlmacenSelect } from '../../../shared/selects'
+import CampoFecha from '../../../shared/CampoFecha'
 
 interface Values { almacenId: string; fechaProgramada: string; clase: string }
 
@@ -38,7 +39,10 @@ export default function ConteoNuevoDialog({ onClose, onCreated }: { onClose: () 
             <Controller name="almacenId" control={control} rules={{ required: 'Elige un almacén' }} render={({ field, fieldState }) => (
               <AlmacenSelect required value={field.value} onChange={field.onChange} error={!!fieldState.error} helperText={fieldState.error?.message} />
             )} />
-            <TextField label="Fecha programada" type="date" size="small" required slotProps={{ inputLabel: { shrink: true } }} {...register('fechaProgramada', { required: true })} />
+            <Controller name="fechaProgramada" control={control} rules={{ required: 'Indica la fecha programada' }} render={({ field, fieldState }) => (
+              <CampoFecha label="Fecha programada" size="small" required value={field.value} onChange={field.onChange} onBlur={field.onBlur}
+                error={!!fieldState.error} helperText={fieldState.error?.message} />
+            )} />
             <TextField select label="Clase" size="small" {...register('clase')}>
               <MenuItem value="CICLICO">Cíclico</MenuItem><MenuItem value="GENERAL">General</MenuItem>
             </TextField>

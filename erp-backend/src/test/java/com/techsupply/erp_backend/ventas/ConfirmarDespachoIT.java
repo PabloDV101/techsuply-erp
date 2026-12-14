@@ -109,6 +109,10 @@ class ConfirmarDespachoIT extends PostgresIntegrationSupport {
         long entry=id("select id from asientos_contables where origen_modulo='VENTAS' and origen_tipo='DESPACHO_VENTA' and origen_id=?",dispatch);
         assertThat(db.queryForObject("select sum(debe) from partidas_asiento where asiento_id=?",BigDecimal.class,entry)).isEqualByComparingTo("28.00");
         assertThat(db.queryForObject("select sum(haber) from partidas_asiento where asiento_id=?",BigDecimal.class,entry)).isEqualByComparingTo("28.00");
+        // Los totales cuadran aunque las cuentas estén invertidas: la salida carga Costo de ventas y abona Inventario.
+        String partida="select p.debe-p.haber from partidas_asiento p join configuracion_cuentas_inventario c on c.cuenta_contable_id=p.cuenta_contable_id where p.asiento_id=? and c.concepto=?";
+        assertThat(db.queryForObject(partida,BigDecimal.class,entry,"COSTO_DE_VENTAS")).isEqualByComparingTo("28.00");
+        assertThat(db.queryForObject(partida,BigDecimal.class,entry,"INVENTARIO")).isEqualByComparingTo("-28.00");
     }
     @Test void rechazaDespachoCuandoElCostoNoPuedeRepresentarseEnCentavos() throws Exception {
         User u=user("VENTAS_DESPACHOS_REGISTRAR","VENTAS_DESPACHOS_CONFIRMAR");Fixture f=fixture(u,"CONFIRMADO");

@@ -29,9 +29,6 @@ export default function CategoriasPage() {
       readPermission={PERM.categoriasLeer} writePermission={PERM.categoriaAdmin}
       fields={fields} columns={columns} activeField="activa"
       statusFilter={{ queryParam: 'activa', bodyField: 'activa' }}
-      filters={[
-        { queryParam: 'codigo', label: 'Código exacto', placeholder: 'Código' },
-        { queryParam: 'nombre', label: 'Nombre contiene', placeholder: 'Nombre' },
-      ]} />
+      filters={[{ queryParam: 'buscar', label: 'Buscar por código o nombre', placeholder: 'Escribe parte del código o nombre' }]} />
   )
 }

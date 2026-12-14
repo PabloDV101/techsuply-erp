@@ -26,7 +26,7 @@ paths:
       tags: [Departamentos]
       summary: Listar departamentos
       description: Requiere MAESTROS_DEPARTAMENTOS_LEER.
-      parameters: [ { $ref: '#/components/parameters/Page' }, { $ref: '#/components/parameters/Size' }, { $ref: '#/components/parameters/CatalogSort' }, { $ref: '#/components/parameters/Direction' }, { $ref: '#/components/parameters/Code' }, { $ref: '#/components/parameters/Active' } ]
+      parameters: [ { $ref: '#/components/parameters/Page' }, { $ref: '#/components/parameters/Size' }, { $ref: '#/components/parameters/CatalogSort' }, { $ref: '#/components/parameters/Direction' }, { $ref: '#/components/parameters/Code' }, { $ref: '#/components/parameters/Search' }, { $ref: '#/components/parameters/Active' } ]
       responses:
         '200': { description: Página, content: { application/json: { schema: { $ref: '#/components/schemas/DepartmentPage' } } } }
         '400': { $ref: '#/components/responses/BadRequest' }
@@ -87,7 +87,7 @@ paths:
       tags: [Proveedores]
       summary: Buscar proveedores
       description: Requiere MAESTROS_PROVEEDORES_LEER.
-      parameters: [ { $ref: '#/components/parameters/Page' }, { $ref: '#/components/parameters/Size' }, { $ref: '#/components/parameters/SupplierSort' }, { $ref: '#/components/parameters/Direction' }, { $ref: '#/components/parameters/Code' }, { $ref: '#/components/parameters/Active' } ]
+      parameters: [ { $ref: '#/components/parameters/Page' }, { $ref: '#/components/parameters/Size' }, { $ref: '#/components/parameters/SupplierSort' }, { $ref: '#/components/parameters/Direction' }, { $ref: '#/components/parameters/Code' }, { $ref: '#/components/parameters/Search' }, { $ref: '#/components/parameters/Active' } ]
       responses:
         '200': { description: Página, content: { application/json: { schema: { $ref: '#/components/schemas/SupplierPage' } } } }
         '400': { $ref: '#/components/responses/BadRequest' }
@@ -148,7 +148,7 @@ paths:
       tags: [Almacenes]
       summary: Listar almacenes
       description: Requiere MAESTROS_ALMACENES_LEER.
-      parameters: [ { $ref: '#/components/parameters/Page' }, { $ref: '#/components/parameters/Size' }, { $ref: '#/components/parameters/CatalogSort' }, { $ref: '#/components/parameters/Direction' }, { $ref: '#/components/parameters/Code' }, { $ref: '#/components/parameters/Active' } ]
+      parameters: [ { $ref: '#/components/parameters/Page' }, { $ref: '#/components/parameters/Size' }, { $ref: '#/components/parameters/CatalogSort' }, { $ref: '#/components/parameters/Direction' }, { $ref: '#/components/parameters/Code' }, { $ref: '#/components/parameters/Search' }, { $ref: '#/components/parameters/Active' } ]
       responses:
         '200': { description: Página, content: { application/json: { schema: { $ref: '#/components/schemas/WarehousePage' } } } }
         '400': { $ref: '#/components/responses/BadRequest' }
@@ -209,7 +209,7 @@ paths:
       tags: [Productos]
       summary: Buscar productos, incluidos los de una categoría
       description: Requiere MAESTROS_PRODUCTOS_LEER. categoriaId filtra por categoría exacta.
-      parameters: [ { $ref: '#/components/parameters/Page' }, { $ref: '#/components/parameters/Size' }, { $ref: '#/components/parameters/ProductSort' }, { $ref: '#/components/parameters/Direction' }, { name: sku, in: query, schema: { type: string, minLength: 1, maxLength: 30 } }, { name: categoriaId, in: query, schema: { type: integer, format: int64, minimum: 1 } }, { $ref: '#/components/parameters/Active' } ]
+      parameters: [ { $ref: '#/components/parameters/Page' }, { $ref: '#/components/parameters/Size' }, { $ref: '#/components/parameters/ProductSort' }, { $ref: '#/components/parameters/Direction' }, { name: sku, in: query, schema: { type: string, minLength: 1, maxLength: 30 } }, { $ref: '#/components/parameters/Search' }, { name: categoriaId, in: query, schema: { type: integer, format: int64, minimum: 1 } }, { $ref: '#/components/parameters/Active' } ]
       responses:
         '200': { description: Página, content: { application/json: { schema: { $ref: '#/components/schemas/ProductPage' } } } }
         '400': { $ref: '#/components/responses/BadRequest' }
@@ -423,6 +423,7 @@ components:
     StockSort: { name: sort, in: query, schema: { type: string, enum: [id, productoId, almacenId], default: id } }
     Direction: { name: direction, in: query, schema: { type: string, enum: [asc, desc], default: asc } }
     Code: { name: codigo, in: query, schema: { type: string, minLength: 1, maxLength: 20 } }
+    Search: { name: buscar, in: query, description: 'Texto parcial en código/SKU o nombre, sin distinguir mayúsculas ni acentos; trata %, _ y barra invertida literalmente.', schema: { type: string, minLength: 1, maxLength: 100 } }
     Active: { name: activo, in: query, schema: { type: boolean } }
   responses:
     BadRequest: { description: Solicitud inválida, content: { application/json: { schema: { $ref: '#/components/schemas/ApiError' } } } }

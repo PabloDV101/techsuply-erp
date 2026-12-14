@@ -34,14 +34,17 @@ public class ProductoService {
     @Transactional(readOnly = true)
     public ProductoResponse obtener(Long id) { return response(find(id)); }
     @Transactional(readOnly = true)
-    public PageResponse<ProductoResponse> listar(int page, int size, String sort, String direction, String sku, Long categoriaId, String activo) {
+    public PageResponse<ProductoResponse> listar(int page, int size, String sort, String direction, String sku, String buscar,
+            Long categoriaId, String activo) {
         String code = sku == null ? null : MasterCatalogText.code(sku);
         if (code != null && (code.isEmpty() || code.length() > 30)) throw bad();
+        String texto = TextoBusqueda.normalizar(buscar);
         if (categoriaId != null && categoriaId < 1) throw bad();
         if (activo != null && !activo.equals("true") && !activo.equals("false")) throw bad();
         Specification<Producto> spec = (root, query, cb) -> {
             var conditions = new ArrayList<jakarta.persistence.criteria.Predicate>();
             if (code != null) conditions.add(cb.equal(root.get("sku"), code));
+            if (texto != null) conditions.add(BusquedaParcial.en(root, cb, texto, "sku", "nombre"));
             if (categoriaId != null) conditions.add(cb.equal(root.get("categoria").get("id"), categoriaId));
             if (activo != null) conditions.add(cb.equal(root.get("activo"), Boolean.valueOf(activo)));
             return cb.and(conditions.toArray(jakarta.persistence.criteria.Predicate[]::new));

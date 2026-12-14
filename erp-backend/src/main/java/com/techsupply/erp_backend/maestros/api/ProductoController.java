@@ -28,8 +28,8 @@ public class ProductoController {
     public PageResponse<ProductoResponse> listar(@RequestParam(defaultValue = "0") int page,
         @RequestParam(defaultValue = "20") int size, @RequestParam(defaultValue = "sku") String sort,
         @RequestParam(defaultValue = "asc") String direction, @RequestParam(required = false) String sku,
-        @RequestParam(required = false) Long categoriaId, @RequestParam(required = false) String activo) {
-        return service.listar(page, size, sort, direction, sku, categoriaId, activo);
+        @RequestParam(required = false) String buscar, @RequestParam(required = false) Long categoriaId, @RequestParam(required = false) String activo) {
+        return service.listar(page, size, sort, direction, sku, buscar, categoriaId, activo);
     }
     @PutMapping("/{id}")
     @PreAuthorize("hasAuthority('MAESTROS_PRODUCTOS_ADMIN')")

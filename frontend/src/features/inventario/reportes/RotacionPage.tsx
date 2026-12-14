@@ -1,17 +1,17 @@
 import { useState } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import {
-  Box, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TablePagination, TableRow,
-  TextField, Typography,
+  Box, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TablePagination, TableRow, Typography,
 } from '@mui/material'
 import { errorMessage } from '../../../api/http'
 import { PATHS } from '../../../config/contract'
 import { normalizePage, useLookup } from '../../../shared/api'
 import { EstadoChip } from '../../../shared/EstadoChip'
-import { daysAgo, today } from '../../../shared/format'
+import { daysAgo, productoLabel, today } from '../../../shared/format'
 import { AlmacenSelect } from '../../../shared/selects'
 import ExportReportButton from '../../reporteria/ExportReportButton'
 import { exactDecimal, getReport } from '../../reporteria/reportingApi'
+import CampoFecha from '../../../shared/CampoFecha'
 
 export default function RotacionPage() {
   const [desde, setDesde] = useState(daysAgo(90))
@@ -44,9 +44,9 @@ export default function RotacionPage() {
         <ExportReportButton report="inventory/turnover" params={{ from: desde, to: hasta, page, size, sort: 'productId', direction: 'asc', ...(almacenId ? { warehouseId: almacenId } : {}) }} filename="rotacion-inventario" disabled={!rows.length || q.isLoading || !!q.error}/>
       </Box>
       <Paper elevation={0} sx={{ p: 2, mb: 2, display: 'flex', gap: 2, flexWrap: 'wrap' }}>
-        <TextField size="small" type="date" label="Desde" value={desde} slotProps={{ inputLabel: { shrink: true } }} onChange={(e) => { setDesde(e.target.value); setPage(0) }} />
-        <TextField size="small" type="date" label="Hasta" value={hasta} slotProps={{ inputLabel: { shrink: true } }}
-          error={!validRange} helperText={!validRange ? 'El rango debe ser válido y no futuro.' : undefined} onChange={(e) => { setHasta(e.target.value); setPage(0) }} />
+        <CampoFecha size="small" label="Desde" value={desde} onChange={(value) => { setDesde(value); setPage(0) }} />
+        <CampoFecha size="small" label="Hasta" value={hasta}
+          error={!validRange} helperText={!validRange ? 'El rango debe ser válido y no futuro.' : undefined} onChange={(value) => { setHasta(value); setPage(0) }} />
         <AlmacenSelect value={almacenId} onChange={(v) => { setAlmacenId(v); setPage(0) }} width={220} />
       </Paper>
       <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, 1fr)' }, mb: 2 }}>
@@ -73,7 +73,7 @@ export default function RotacionPage() {
             {rows.map((r) => {
               const product = productMap.get(String(r.productId))
               return <TableRow key={r.productId} hover>
-              <TableCell>{product ? `${product.codigo} — ${product.descripcion}` : `Producto ${r.productId}`}</TableCell>
+              <TableCell>{product ? productoLabel(product) : `Producto ${r.productId}`}</TableCell>
               <TableCell align="right">{exactDecimal(r.numerator)}</TableCell>
               <TableCell align="right">{exactDecimal(r.denominator)}</TableCell>
               <TableCell align="right">{exactDecimal(r.value, 2)}</TableCell>

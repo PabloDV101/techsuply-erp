@@ -46,7 +46,7 @@ public class ProveedorService {
     @Transactional(readOnly = true)
     public PageResponse<ProveedorResponse> listar(int page, int size, String sort, String direction,
             MasterCatalogSearchCriteria criteria) {
-        return PageResponse.from(repository.findAll(MasterCatalogSpecifications.matching(criteria),
+        return PageResponse.from(repository.findAll(MasterCatalogSpecifications.matching(criteria, "nombreRazonSocial"),
             PageRequests.of(page, size, sort, direction, SORT_FIELDS, "id")), ProveedorService::response);
     }
 

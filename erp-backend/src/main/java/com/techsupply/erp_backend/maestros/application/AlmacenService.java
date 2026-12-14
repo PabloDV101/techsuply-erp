@@ -47,7 +47,7 @@ public class AlmacenService {
     @Transactional(readOnly = true)
     public PageResponse<AlmacenResponse> listar(int page, int size, String sort, String direction,
             MasterCatalogSearchCriteria criteria) {
-        return PageResponse.from(repository.findAll(MasterCatalogSpecifications.matching(criteria),
+        return PageResponse.from(repository.findAll(MasterCatalogSpecifications.matching(criteria, "nombre"),
             PageRequests.of(page, size, sort, direction, SORT_FIELDS, "id")), AlmacenService::response);
     }
 
