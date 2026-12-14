@@ -7,6 +7,7 @@ import { PATHS } from '../../../config/contract'
 import { normalizePage, idValue, type Row, useLookup } from '../../../shared/api'
 import { num, productoLabel } from '../../../shared/format'
 import { useNotify } from '../../../shared/Notify'
+import { pendientesPorDespachar } from './pendientes'
 
 interface Line { detallePedidoId: string; productoId: string; nombre: string; pendiente: number; cantidad: string }
 interface Values { pedidoId: string; lineas: Line[] }
@@ -38,10 +39,9 @@ export default function DespachoFormDialog({ onClose }: { onClose: () => void })
     const details: Row[] | undefined = pedido.data?.detalles
     if (!details) return
     if (dispatches.isLoading) return
-    const assigned = new Map<string, number>()
-    for (const dispatch of dispatches.data ?? []) if (dispatch.estado === 'BORRADOR') for (const line of dispatch.detalles ?? []) assigned.set(String(line.detallePedidoId), (assigned.get(String(line.detallePedidoId)) ?? 0) + Number(line.cantidad))
+    const pendientes = pendientesPorDespachar(details, dispatches.data ?? [])
     reset({ pedidoId, lineas: details
-      .map((detail) => ({ detail, pending: Number(detail.cantidadReservada) - Number(detail.cantidadDespachada ?? 0) - (assigned.get(String(detail.id)) ?? 0) }))
+      .map((detail) => ({ detail, pending: pendientes.get(String(detail.id)) ?? 0 }))
       .filter(({ pending }) => pending > 0)
       .map(({ detail, pending }) => ({ detallePedidoId: String(detail.id), productoId: String(detail.productoId), nombre: productoLabel(productMap.get(String(detail.productoId))), pendiente: pending, cantidad: String(pending) })) })
   }, [pedido.data, pedidoId, dispatches.data, dispatches.isLoading, productMap, reset])
