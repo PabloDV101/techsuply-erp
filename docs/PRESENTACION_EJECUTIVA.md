@@ -13,7 +13,7 @@ Guion para la presentación final (≈20 min). Cada sección corresponde a una d
 | Módulos operativos | 7 de la rúbrica: seguridad, gestión maestra, compras, inventario, ventas, contabilidad y reportería |
 | API | 41 controladores, 161 endpoints REST documentados en OpenAPI |
 | Base de datos | 56 tablas, 129 claves foráneas, 224 restricciones `CHECK`, 25 migraciones |
-| Calidad | 564 pruebas backend + 23 frontend, todas en verde; 96,7 % de cobertura de líneas combinada (45,8 % solo unitarias) |
+| Calidad | 565 pruebas backend + 27 frontend, todas en verde; 96,7 % de cobertura de líneas combinada (45,9 % solo unitarias) |
 | Rendimiento | 200 usuarios concurrentes: 0 errores, p95 < 1,6 s |
 | Requisitos | 80 % de los requisitos de los 7 módulos completos (85 % contando parciales) |
 
@@ -60,4 +60,4 @@ Preparación: [Manual técnico §2](MANUAL_TECNICO.md#2-instalación-del-ambient
 2. Requisiciones automáticas por stock mínimo y devoluciones a proveedor.
 3. Crédito de clientes y portal de autoservicio.
 4. Notificaciones por correo, Swagger UI integrado, respaldos automatizados y despliegue con TLS.
-5. Seguir subiendo la cobertura unitaria aislada (hoy 45,8 %) en los servicios que no dependen de la base.
+5. Seguir subiendo la cobertura unitaria aislada (hoy 45,9 %) en los servicios que no dependen de la base.

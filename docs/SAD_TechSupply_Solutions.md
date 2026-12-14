@@ -27,8 +27,8 @@ Cubre el backend (`erp-backend/`, Java 21 + Spring Boot 4.1.1), el frontend (`fr
 | Acciones de auditoría tipificadas | 97 |
 | Migraciones Flyway | 25 (V1–V25) |
 | Tablas / claves foráneas / `CHECK` / índices / triggers | 56 / 129 / 224 / 57 / 39 |
-| Archivos de prueba backend / pruebas ejecutadas | 109 / 564 (331 unitarias + 233 de integración) |
-| Archivos TypeScript del frontend / pruebas Vitest | 81 / 23 |
+| Archivos de prueba backend / pruebas ejecutadas | 110 / 565 (331 unitarias + 234 de integración) |
+| Archivos TypeScript del frontend / pruebas Vitest | 83 / 27 |
 | Diagramas PlantUML (4+1 vistas) | 46 |
 
 ---
@@ -242,12 +242,12 @@ Las funciones puras se prueban sin Spring ni base de datos (`TipoFolioTest`, `Ha
 
 ## 13. Calidad y riesgos
 
-**Verificado:** 564 pruebas backend + 23 frontend pasan; cobertura combinada 96,7 % de líneas (45,8 % solo unitarias); 200 usuarios concurrentes con 0 errores y p95 < 1,6 s en el escenario medido (ver plan de pruebas).
+**Verificado:** 565 pruebas backend + 27 frontend pasan; cobertura combinada 96,7 % de líneas (45,9 % solo unitarias); 200 usuarios concurrentes con 0 errores y p95 < 1,6 s en el escenario medido (ver plan de pruebas).
 
 **Limitaciones conocidas (prototipo):**
 - Sin implementar: RR. HH./nómina, requisiciones automáticas, devoluciones a proveedor, crédito operativo de clientes, portal de clientes, control presupuestario, CFDI/timbrado, notificaciones por email/SMS, códigos de barras.
 - TLS, respaldos automatizados y alta disponibilidad se describen pero no se configuran en el repositorio.
-- La cobertura de pruebas *unitarias aisladas* es 45,8 %, por debajo del 70 % que pide la rúbrica; la lógica transaccional se prueba con integración real sobre PostgreSQL (decisión deliberada: los *mocks* ocultarían errores de bloqueos y restricciones).
+- La cobertura de pruebas *unitarias aisladas* es 45,9 %, por debajo del 70 % que pide la rúbrica; la lógica transaccional se prueba con integración real sobre PostgreSQL (decisión deliberada: los *mocks* ocultarían errores de bloqueos y restricciones).
 - La prueba de carga usa datos sintéticos de lectura; no mide escrituras concurrentes masivas.
 
 **Evolución recomendada:** módulo de RR. HH. siguiendo la plantilla de paquetes; publicar contratos con Springdoc/Swagger UI; caché de lectura para catálogos; separación del dashboard a réplicas de lectura si crece el volumen.

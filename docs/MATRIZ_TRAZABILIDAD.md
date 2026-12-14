@@ -121,7 +121,7 @@ Relaciona cada requisito del [SRS](SRS_TechSupply_Solutions.md) con su implement
 | RNF-09 | Auditoría inmutable | ✅ | Trigger `auditoria_solo_insercion`; `AuditIntegrationIT` |
 | RNF-10 | Mantenibilidad | ✅ | Monolito modular, plantilla por módulo, CI |
 | RNF-11 | Reutilización (≥5 componentes) | ✅ | 9 componentes ([SAD §8](SAD_TechSupply_Solutions.md#8-componentes-reutilizables-matriz)) |
-| RNF-12 | Pruebas ≥70 % cobertura | ✅ combinada / 🟡 unitaria | 96,7 % líneas combinadas; 45,8 % solo unitarias (331 pruebas) |
+| RNF-12 | Pruebas ≥70 % cobertura | ✅ combinada / 🟡 unitaria | 96,7 % líneas combinadas; 45,9 % solo unitarias (331 pruebas) |
 | RNF-13 | Usabilidad | ✅ | Validaciones en formularios, confirmaciones, mensajes de negocio |
 | RNF-14 | Compatibilidad | ✅ | Probado en Chromium; diseño responsivo MUI |
 | RNF-15 | Migraciones | ✅ | Flyway V1–V25; `*MigrationIT` |
