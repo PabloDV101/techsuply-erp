@@ -90,7 +90,7 @@ public class IntegracionInventarioContableService {
     public void contabilizarDespacho(Long despachoId, LocalDate fecha) {
         var values = amountPerMovement("select m.cantidad*m.costo_unitario from movimientos_inventario m " +
             "join detalles_despacho d on d.id=m.detalle_despacho_id where d.despacho_id=?", despachoId);
-        postIfValued(values, INVENTARIO, COSTO_VENTAS, "VENTAS", "DESPACHO_VENTA", despachoId,
+        postIfValued(values, COSTO_VENTAS, INVENTARIO, "VENTAS", "DESPACHO_VENTA", despachoId,
             "Costo de despacho " + despachoId, fecha, AuditAction.ACCOUNTING_INVENTORY_DISPATCH_POSTED);
     }
 
