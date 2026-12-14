@@ -5,8 +5,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 /** Validated, normalized optional filters for the category catalog. */
-public record CategoriaSearchCriteria(String codigo, String nombre, Boolean activa, Long categoriaPadreId) {
-    public static CategoriaSearchCriteria from(String codigo, String nombre, String activa, Long categoriaPadreId) {
+public record CategoriaSearchCriteria(String codigo, String nombre, String buscar, Boolean activa,
+        Long categoriaPadreId) {
+    public static CategoriaSearchCriteria from(String codigo, String nombre, String buscar, String activa,
+            Long categoriaPadreId) {
         if (categoriaPadreId != null && categoriaPadreId <= 0) {
             throw invalid();
         }
@@ -16,7 +18,7 @@ public record CategoriaSearchCriteria(String codigo, String nombre, Boolean acti
             active = Boolean.valueOf(activa);
         }
         return new CategoriaSearchCriteria(
-            normalize(codigo, 20, true), normalize(nombre, 100, false), active, categoriaPadreId);
+            normalize(codigo, 20, true), normalize(nombre, 100, false), TextoBusqueda.normalizar(buscar), active, categoriaPadreId);
     }
 
     private static String normalize(String value, int maxLength, boolean uppercase) {

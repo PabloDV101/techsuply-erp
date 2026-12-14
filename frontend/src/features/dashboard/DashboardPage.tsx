@@ -6,10 +6,11 @@ import DownloadIcon from '@mui/icons-material/FileDownloadOutlined'
 import { errorMessage } from '../../api/http'
 import { PATHS, PERM } from '../../config/contract'
 import { normalizePage, type Row } from '../../shared/api'
-import { today } from '../../shared/format'
+import { today, fecha, fechaHora, rangoFechas } from '../../shared/format'
 import { useAuth } from '../auth/AuthContext'
 import { downloadDashboardCsv, exactDecimal, getReport, type ReportParams } from '../reporteria/reportingApi'
 import { useNotify } from '../../shared/Notify'
+import CampoFecha from '../../shared/CampoFecha'
 
 type DashboardIndicator = {
   code: string
@@ -77,11 +78,11 @@ export default function DashboardPage() {
       <Button startIcon={<DownloadIcon/>} disabled={!hasSources || !validRange || pendingChanges || exporting} onClick={() => void exportCsv()}>{exporting ? 'Generando…' : 'Exportar CSV'}</Button>
     </Box>
     <Paper component="form" onSubmit={submit} elevation={0} sx={{ p: 2, mb: 2, display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap' }}>
-      <TextField size="small" label="Desde" type="date" value={filter.from} onChange={(event) => setFilter({ ...filter, from: event.target.value })} slotProps={{ inputLabel: { shrink: true } }} error={!filter.from || (!!filter.to && filter.from > filter.to)} />
-      <TextField size="small" label="Hasta" type="date" value={filter.to} onChange={(event) => setFilter({ ...filter, to: event.target.value })} slotProps={{ inputLabel: { shrink: true } }} error={!noFuture || (!!filter.from && filter.to < filter.from)} helperText={!noFuture ? 'La fecha final no puede ser futura.' : undefined} />
+      <CampoFecha size="small" label="Desde" value={filter.from} onChange={(value) => setFilter({ ...filter, from: value })} error={!filter.from || (!!filter.to && filter.from > filter.to)} />
+      <CampoFecha size="small" label="Hasta" value={filter.to} onChange={(value) => setFilter({ ...filter, to: value })} error={!noFuture || (!!filter.from && filter.to < filter.from)} helperText={!noFuture ? 'La fecha final no puede ser futura.' : undefined} />
       {canFinance && can(PERM.periodosLeer) && <TextField select size="small" label="Periodo financiero" value={filter.periodId} onChange={(event) => setFilter({ ...filter, periodId: event.target.value })} sx={{ minWidth: 260 }} error={!!periods.error} helperText={periods.error ? errorMessage(periods.error) : undefined}>
         <MenuItem value="">Sin periodo: resultado no disponible</MenuItem>
-        {(periods.data as Row[] | undefined)?.map((period) => <MenuItem key={period.id} value={String(period.id)}>{period.fechaInicio} — {period.fechaFin} · {period.estado}</MenuItem>)}
+        {(periods.data as Row[] | undefined)?.map((period) => <MenuItem key={period.id} value={String(period.id)}>{rangoFechas(period.fechaInicio, period.fechaFin)} · {period.estado}</MenuItem>)}
       </TextField>}
       {canFinance && !can(PERM.periodosLeer) && <TextField size="small" label="ID de periodo financiero" value={filter.periodId} onChange={(event) => setFilter({ ...filter, periodId: event.target.value })} slotProps={{ htmlInput: { inputMode: 'numeric' } }} error={periodInvalid} helperText="Se requiere un periodo para calcular el resultado." />}
       <Button type="submit" variant="contained" startIcon={<RefreshIcon/>} disabled={!validRange || periodInvalid}>Actualizar</Button>
@@ -111,7 +112,7 @@ function IndicatorCard({ indicator }: { indicator: DashboardIndicator }) {
     {available && <Typography variant="caption">Unidad: {indicator.unit === 'IMPORTE' ? 'importe (sin moneda definida)' : indicator.unit}</Typography>}
     <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1 }}>{indicator.source}</Typography>
     <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
-      {indicator.from && indicator.to ? `${indicator.from} a ${indicator.to}` : indicator.asOf ? `Consulta al ${new Date(indicator.asOf).toLocaleString('es-MX')}` : 'Periodo contable seleccionado'}
+      {indicator.from && indicator.to ? `${fecha(indicator.from)} a ${fecha(indicator.to)}` : indicator.asOf ? `Consulta al ${fechaHora(indicator.asOf)}` : 'Periodo contable seleccionado'}
     </Typography>
   </Paper>
 }

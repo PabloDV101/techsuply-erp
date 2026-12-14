@@ -5,8 +5,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 /** Same validated code/status filters used by the three V6 catalogs. */
-public record MasterCatalogSearchCriteria(String codigo, Boolean activo) {
-    public static MasterCatalogSearchCriteria from(String codigo, String activo) {
+public record MasterCatalogSearchCriteria(String codigo, String buscar, Boolean activo) {
+    public static MasterCatalogSearchCriteria from(String codigo, String buscar, String activo) {
         String normalizedCode = null;
         if (codigo != null) {
             normalizedCode = codigo.trim().toUpperCase(Locale.ROOT);
@@ -17,7 +17,7 @@ public record MasterCatalogSearchCriteria(String codigo, Boolean activo) {
             if (!activo.equals("true") && !activo.equals("false")) throw invalid();
             active = Boolean.valueOf(activo);
         }
-        return new MasterCatalogSearchCriteria(normalizedCode, active);
+        return new MasterCatalogSearchCriteria(normalizedCode, TextoBusqueda.normalizar(buscar), active);
     }
 
     private static ResponseStatusException invalid() {

@@ -6,10 +6,14 @@ export const money = (n: unknown) =>
 
 export const num = (n: unknown) => (n == null || n === '' ? '—' : Number(n).toLocaleString(LOCALE_NUMEROS, { maximumFractionDigits: 3 }))
 
+/** Convención única de fechas: dd/mm/aaaa, independiente del idioma del navegador. */
+const LOCALE_FECHAS = 'es-MX'
+const DIA: Intl.DateTimeFormatOptions = { day: '2-digit', month: '2-digit', year: 'numeric' }
+
 export const fecha = (s: unknown) => {
   if (!s) return '—'
   const str = String(s)
-  return new Date(str.length === 10 ? `${str}T00:00:00` : str).toLocaleDateString('es')
+  return new Date(str.length === 10 ? `${str}T00:00:00` : str).toLocaleDateString(LOCALE_FECHAS, DIA)
 }
 
 /** Muestra un texto o, si llega un objeto anidado, su nombre más legible. */
@@ -32,7 +36,17 @@ const businessDateInput = (date: Date, daysOffset = 0) => {
 
 export const today = () => businessDateInput(new Date())
 
-export const fechaHora = (s: unknown) => (s ? new Date(String(s)).toLocaleString('es', { dateStyle: 'short', timeStyle: 'short' }) : '—')
+export const fechaHora = (s: unknown, conSegundos = false) => {
+  if (!s) return '—'
+  const instante = new Date(String(s))
+  const hora = instante.toLocaleTimeString(LOCALE_FECHAS, {
+    hour: '2-digit', minute: '2-digit', hourCycle: 'h23', ...(conSegundos ? { second: '2-digit' } : {}),
+  })
+  return `${fecha(instante.toISOString())} ${hora}`
+}
+
+/** Intervalo legible, p. ej. el de un periodo contable. */
+export const rangoFechas = (inicio: unknown, fin: unknown) => `${fecha(inicio)} — ${fecha(fin)}`
 
 export const daysAgo = (days: number) => {
   return businessDateInput(new Date(), days)

@@ -25,6 +25,7 @@ paths:
         - { name: direction, in: query, schema: { type: string, enum: [asc, desc], default: asc } }
         - { name: codigo, in: query, description: Código exacto; el valor presente no puede estar en blanco., schema: { type: string, minLength: 1, maxLength: 20 } }
         - { name: nombre, in: query, description: Subcadena literal; el valor presente no puede estar en blanco., schema: { type: string, minLength: 1, maxLength: 100 } }
+        - { name: buscar, in: query, description: 'Texto parcial en código o nombre, sin distinguir mayúsculas ni acentos; no puede estar en blanco.', schema: { type: string, minLength: 1, maxLength: 100 } }
         - { name: activa, in: query, schema: { type: boolean } }
         - { name: categoriaPadreId, in: query, schema: { type: integer, format: int64, minimum: 1 } }
       responses:

@@ -8,7 +8,7 @@ import { http } from '../../../api/http'
 import { PATHS, PERM } from '../../../config/contract'
 import { normalizePage, useLookup } from '../../../shared/api'
 import DataTable from '../../../shared/DataTable'
-import { num } from '../../../shared/format'
+import { num, fechaHora } from '../../../shared/format'
 import { ProductoSelect } from '../../../shared/selects'
 import { useAuth } from '../../auth/AuthContext'
 import StockMinimoDialog from './StockMinimoDialog'
@@ -48,7 +48,7 @@ export default function AlertasPage() {
       <Paper elevation={0} sx={{ p: 2, mb: 2 }}>
         <Typography variant="body2" color="text.secondary">Productos en alerta (resumen global)</Typography>
         <Typography variant="h4" color="primary" sx={{ fontWeight: 700 }}>{summary.isLoading ? '…' : summary.error ? '—' : summary.data?.productosEnAlerta ?? 0}</Typography>
-        {summary.data?.asOf && <Typography variant="caption" color="text.secondary">Consulta iniciada: {new Date(summary.data.asOf).toLocaleString()}</Typography>}
+        {summary.data?.asOf && <Typography variant="caption" color="text.secondary">Consulta iniciada: {fechaHora(summary.data.asOf)}</Typography>}
       </Paper>
       <Paper elevation={0} sx={{ p: 2, mb: 2 }}>
         <ProductoSelect value={productoId} onChange={(v) => { setProductoId(v); setPage(0) }} width={320} />

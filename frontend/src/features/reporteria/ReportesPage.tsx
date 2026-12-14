@@ -6,10 +6,11 @@ import PlayArrowIcon from '@mui/icons-material/PlayArrow'
 import { errorMessage } from '../../api/http'
 import { PATHS, PERM } from '../../config/contract'
 import { normalizePage, type Row } from '../../shared/api'
-import { today } from '../../shared/format'
+import { today, fecha, fechaHora, rangoFechas } from '../../shared/format'
 import { useAuth } from '../auth/AuthContext'
 import ExportReportButton from './ExportReportButton'
 import { exactDecimal, getReport, reportLabel, type ReportParams } from './reportingApi'
+import CampoFecha from '../../shared/CampoFecha'
 
 type Definition = {
   id: string
@@ -106,11 +107,11 @@ export default function ReportesPage() {
         {available.map((definition) => <MenuItem key={definition.id} value={definition.id}>{definition.title}</MenuItem>)}
       </TextField>
       {selected.dateRange && <>
-        <TextField label="Desde" type="date" value={filters.from} onChange={(event) => update('from', event.target.value)} slotProps={{ inputLabel: { shrink: true } }} error={!filters.from || (!!filters.to && filters.from > filters.to)} />
-        <TextField label="Hasta" type="date" value={filters.to} onChange={(event) => update('to', event.target.value)} slotProps={{ inputLabel: { shrink: true } }} error={!filters.to || filters.to > today() || (!!filters.from && filters.from > filters.to)} />
+        <CampoFecha label="Desde" value={filters.from} onChange={(value) => update('from', value)} error={!filters.from || (!!filters.to && filters.from > filters.to)} />
+        <CampoFecha label="Hasta" value={filters.to} onChange={(value) => update('to', value)} error={!filters.to || filters.to > today() || (!!filters.from && filters.from > filters.to)} />
       </>}
       {selected.asOf && <>
-        <TextField label="Fecha de corte" type="date" value={filters.asOf} onChange={(event) => update('asOf', event.target.value)} slotProps={{ inputLabel: { shrink: true } }} error={!filters.asOf || filters.asOf > today()} />
+        <CampoFecha label="Fecha de corte" value={filters.asOf} onChange={(value) => update('asOf', value)} error={!filters.asOf || filters.asOf > today()} />
         <TextField label="Días sin movimiento" type="number" value={filters.days} onChange={(event) => update('days', event.target.value)} slotProps={{ htmlInput: { min: 1, max: 36500, step: 1 } }} error={!!filters.days && (!/^\d+$/.test(filters.days) || Number(filters.days) < 1 || Number(filters.days) > 36500)} />
       </>}
       {selected.warehouse && <TextField label="ID de almacén (opcional)" value={filters.warehouseId} onChange={(event) => update('warehouseId', event.target.value)} slotProps={{ htmlInput: { inputMode: 'numeric' } }} error={!validOptionalId(filters.warehouseId)} />}
@@ -118,7 +119,7 @@ export default function ReportesPage() {
       {selected.customer && <TextField label="ID de cliente (opcional)" value={filters.customerId} onChange={(event) => update('customerId', event.target.value)} slotProps={{ htmlInput: { inputMode: 'numeric' } }} error={!validOptionalId(filters.customerId)} />}
       {selected.period && (selectedPeriod
         ? <TextField select label="Periodo contable" value={filters.periodId} onChange={(event) => update('periodId', event.target.value)} error={!!periods.error} helperText={periods.error ? errorMessage(periods.error) : undefined}>
-          <MenuItem value="">Selecciona un periodo</MenuItem>{(periods.data as Row[] | undefined)?.map((period) => <MenuItem key={period.id} value={String(period.id)}>{period.fechaInicio} — {period.fechaFin} · {period.estado}</MenuItem>)}
+          <MenuItem value="">Selecciona un periodo</MenuItem>{(periods.data as Row[] | undefined)?.map((period) => <MenuItem key={period.id} value={String(period.id)}>{rangoFechas(period.fechaInicio, period.fechaFin)} · {period.estado}</MenuItem>)}
         </TextField>
         : <TextField label="ID de periodo contable" value={filters.periodId} onChange={(event) => update('periodId', event.target.value)} slotProps={{ htmlInput: { inputMode: 'numeric' } }} error={!!filters.periodId && !/^[1-9]\d*$/.test(filters.periodId)} helperText="No tienes permiso para consultar el catálogo de periodos." />)}
       <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
@@ -163,5 +164,7 @@ function formatCell(value: unknown): string {
   if (value == null || value === '') return '—'
   if (typeof value === 'object') return JSON.stringify(value)
   if (typeof value === 'string' && /^-?\d+(?:\.\d+)?$/.test(value)) return exactDecimal(value)
+  if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) return fecha(value)
+  if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(value)) return fechaHora(value)
   return String(value)
 }

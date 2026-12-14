@@ -41,6 +41,6 @@ export default function ProductosPage() {
     <CrudPage title="Productos" singular="Producto" endpoint={PATHS.productos}
       readPermission={PERM.productosLeer} writePermission={PERM.productoWrite}
       fields={fields} columns={columns}
-      filters={[{ queryParam: 'sku', label: 'SKU exacto', placeholder: 'SKU' }]} />
+      filters={[{ queryParam: 'buscar', label: 'Buscar por SKU o nombre', placeholder: 'Escribe parte del SKU o nombre' }]} />
   )
 }

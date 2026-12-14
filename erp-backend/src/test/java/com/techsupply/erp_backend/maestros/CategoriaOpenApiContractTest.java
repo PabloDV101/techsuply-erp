@@ -97,6 +97,6 @@ class CategoriaOpenApiContractTest {
             .map(java.lang.reflect.Parameter::getName).collect(Collectors.toSet());
         assertThat(names).containsExactlyInAnyOrderElementsOf(actual);
         assertThat(names).containsExactlyInAnyOrder("page", "size", "sort", "direction", "codigo",
-            "nombre", "activa", "categoriaPadreId");
+            "nombre", "buscar", "activa", "categoriaPadreId");
     }
 }

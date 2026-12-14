@@ -15,6 +15,7 @@ import { http, errorMessage } from '../api/http'
 import { useAuth } from '../features/auth/AuthContext'
 import { idValue, normalizePage, useLookup, type Row } from './api'
 import { useNotify } from './Notify'
+import { useDebounced } from './useDebounced'
 import { ConfirmDialog } from './ConfirmDialog'
 
 export interface Field {
@@ -93,12 +94,14 @@ export default function CrudPage({
   const [editing, setEditing] = useState<Row | 'new' | null>(null)
   const [toToggle, setToToggle] = useState<Row | null>(null)
 
+  const filtros = useDebounced(filterValues)
+
   const { data, isLoading, isError, error } = useQuery({
-    queryKey: [endpoint, page, size, filterValues, estado],
+    queryKey: [endpoint, page, size, filtros, estado],
     queryFn: async () => {
       const params: Record<string, unknown> = { page, size }
       for (const filter of filters) {
-        const value = filterValues[filter.queryParam]?.trim()
+        const value = filtros[filter.queryParam]?.trim()
         if (value) params[filter.queryParam] = value
       }
       if (estado) params[statusFilter.queryParam ?? 'activo'] = estado === 'activos'
@@ -148,7 +151,7 @@ export default function CrudPage({
             key={filter.queryParam} size="small" label={filter.label} placeholder={filter.placeholder}
             value={filterValues[filter.queryParam] ?? ''} sx={{ flex: '1 1 220px' }}
             onChange={(e) => { setFilterValues((current) => ({ ...current, [filter.queryParam]: e.target.value })); setPage(0) }}
-            slotProps={{ input: { startAdornment: <InputAdornment position="start"><SearchIcon fontSize="small" /></InputAdornment> } }}
+            slotProps={{ input: { startAdornment: <InputAdornment position="start"><SearchIcon fontSize="small" /></InputAdornment> }, htmlInput: { maxLength: 100 } }}
           />
         ))}
         <TextField select size="small" label="Estado" value={estado} onChange={(e) => { setEstado(e.target.value); setPage(0) }} sx={{ width: 160 }}>

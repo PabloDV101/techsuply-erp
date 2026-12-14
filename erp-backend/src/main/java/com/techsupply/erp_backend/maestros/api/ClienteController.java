@@ -27,8 +27,9 @@ public class ClienteController {
     @GetMapping
     @PreAuthorize("hasAuthority('MAESTROS_CLIENTES_LEER')")
     public PageResponse<ClienteResponse> listar(@RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String activo) {
-        return service.listar(page, size, MasterCatalogSearchCriteria.from(null, activo));
+            @RequestParam(defaultValue = "20") int size, @RequestParam(required = false) String buscar,
+            @RequestParam(required = false) String activo) {
+        return service.listar(page, size, MasterCatalogSearchCriteria.from(null, buscar, activo));
     }
     @PutMapping("/{id}")
     @PreAuthorize("hasAuthority('MAESTROS_CLIENTES_ADMIN')")

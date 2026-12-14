@@ -35,8 +35,9 @@ public class DepartamentoController {
         @RequestParam(defaultValue = "codigo") String sort,
         @RequestParam(defaultValue = "asc") String direction,
         @RequestParam(required = false) String codigo,
+        @RequestParam(required = false) String buscar,
         @RequestParam(required = false) String activo) {
-        return service.listar(page, size, sort, direction, MasterCatalogSearchCriteria.from(codigo, activo));
+        return service.listar(page, size, sort, direction, MasterCatalogSearchCriteria.from(codigo, buscar, activo));
     }
 
     @PutMapping("/{id}")
