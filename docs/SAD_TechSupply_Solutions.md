@@ -21,14 +21,14 @@ Cubre el backend (`erp-backend/`, Java 21 + Spring Boot 4.1.1), el frontend (`fr
 | Elemento | Cantidad |
 |---|---|
 | Módulos de negocio del backend | 9 (`security`, `maestros`, `compras`, `inventario`, `ventas`, `contabilidad`, `reporteria`, `audit`, `notifications`) + `common` |
-| Clases Java de producción / líneas | 326 / ~12 200 |
+| Clases Java de producción / líneas | 331 / ~12 300 |
 | Controladores REST / endpoints | 41 / 161 |
 | Permisos granulares (módulo + acción) | 77 |
 | Acciones de auditoría tipificadas | 97 |
 | Migraciones Flyway | 25 (V1–V25) |
-| Tablas / claves foráneas / `CHECK` / índices / triggers | 56 / 129 / 224 / 57 / 39 |
+| Tablas / claves foráneas / `CHECK` / índices secundarios / triggers (medido en la base migrada) | 56 / 129 / 219 / 58 / 47 |
 | Archivos de prueba backend / pruebas ejecutadas | 110 / 565 (331 unitarias + 234 de integración) |
-| Archivos TypeScript del frontend / pruebas Vitest | 83 / 27 |
+| Archivos TypeScript del frontend / pruebas Vitest | 85 / 29 |
 | Diagramas PlantUML (4+1 vistas) | 46 |
 
 ---
@@ -220,7 +220,7 @@ Las funciones puras se prueban sin Spring ni base de datos (`TipoFolioTest`, `Ha
 |---|---|---|
 | Desarrollo / demo | Navegador → Vite (5173, proxy `/api`) → Spring Boot (8080) → PostgreSQL 17 en Docker Compose (5432) | **Verificado** |
 | Pruebas | JUnit + Testcontainers (PostgreSQL desechable por suite); CI en GitHub Actions | **Verificado** localmente; CI configurado en `.github/workflows/ci.yml` |
-| Producción objetivo | Proxy inverso TLS sirviendo `frontend/dist` y reenviando `/api` a 1..N instancias del JAR; PostgreSQL gestionado con respaldos | Diseñado ([diagrama](diagramas-renderizados/5-fisica/01-despliegue-produccion.svg)); procedimiento en el [manual técnico](MANUAL_TECNICO.md#4-despliegue-en-producción) |
+| Producción objetivo | Proxy inverso TLS sirviendo `frontend/dist` y reenviando `/api` a 1..N instancias del JAR; PostgreSQL gestionado con respaldos | Diseñado ([diagrama](diagramas-renderizados/5-fisica/01-despliegue-produccion.svg)); procedimiento en el [manual técnico](MANUAL_TECNICO.md#12-despliegue-en-producción) |
 
 ---
 
@@ -242,7 +242,7 @@ Las funciones puras se prueban sin Spring ni base de datos (`TipoFolioTest`, `Ha
 
 ## 13. Calidad y riesgos
 
-**Verificado:** 565 pruebas backend + 27 frontend pasan; cobertura combinada 96,7 % de líneas (45,9 % solo unitarias); 200 usuarios concurrentes con 0 errores y p95 < 1,6 s en el escenario medido (ver plan de pruebas).
+**Verificado:** 565 pruebas backend + 29 frontend pasan; cobertura combinada 96,7 % de líneas (45,9 % solo unitarias); 200 usuarios concurrentes con 0 errores y p95 < 1,6 s en el escenario medido (ver plan de pruebas).
 
 **Limitaciones conocidas (prototipo):**
 - Sin implementar: RR. HH./nómina, requisiciones automáticas, devoluciones a proveedor, crédito operativo de clientes, portal de clientes, control presupuestario, CFDI/timbrado, notificaciones por email/SMS, códigos de barras.
