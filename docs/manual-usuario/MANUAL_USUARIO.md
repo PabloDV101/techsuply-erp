@@ -2,6 +2,8 @@
 
 Este manual explica, paso a paso, cómo usar cada pantalla del ERP. No necesitas conocimientos técnicos.
 
+También está en PDF, listo para imprimir: [Manual-de-usuario.pdf](Manual-de-usuario.pdf).
+
 **Cómo leerlo**
 - Si es tu primer día, empieza por [Lo básico en cinco minutos](#lo-básico-en-cinco-minutos), sigue con las secciones 1 a 3 y después lee solo la del área en la que trabajas.
 - Si necesitas hacer algo concreto, ve a [¿Qué quieres hacer?](#qué-quieres-hacer)

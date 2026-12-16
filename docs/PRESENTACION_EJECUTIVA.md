@@ -12,8 +12,8 @@ Guion para la presentación final (≈20 min). Cada sección corresponde a una d
 |---|---|
 | Módulos operativos | 7 de la rúbrica: seguridad, gestión maestra, compras, inventario, ventas, contabilidad y reportería |
 | API | 41 controladores, 161 endpoints REST documentados en OpenAPI |
-| Base de datos | 56 tablas, 129 claves foráneas, 224 restricciones `CHECK`, 25 migraciones |
-| Calidad | 565 pruebas backend + 27 frontend, todas en verde; 96,7 % de cobertura de líneas combinada (45,9 % solo unitarias) |
+| Base de datos | 56 tablas, 129 claves foráneas, 219 restricciones `CHECK`, 25 migraciones |
+| Calidad | 565 pruebas backend + 29 frontend, todas en verde; 96,7 % de cobertura de líneas combinada (45,9 % solo unitarias) |
 | Rendimiento | 200 usuarios concurrentes: 0 errores, p95 < 1,6 s |
 | Requisitos | 80 % de los requisitos de los 7 módulos completos (85 % contando parciales) |
 
@@ -33,7 +33,7 @@ Guion para la presentación final (≈20 min). Cada sección corresponde a una d
 | Idempotencia en documentos | Un reintento de red nunca duplica pedidos, facturas ni asientos |
 
 ## 4. Demostración en vivo (10 min)
-Preparación: [Manual técnico §2](MANUAL_TECNICO.md#2-instalación-del-ambiente-de-desarrollo), administrador inicial, `database/demo_seed.sql` y `database/demo_datos_prueba.sql` (5 meses de historia para que dashboard y reportes tengan datos); crea un segundo usuario aprobador.
+Preparación: [README](../README.md#arrancar-el-proyecto-desde-cero), administrador inicial, `database/demo_seed.sql` y `database/demo_datos_prueba.sql` (5 meses de historia para que dashboard y reportes tengan datos); crea un segundo usuario aprobador.
 
 1. **Login y permisos:** entra como comprador; muestra que solo ve sus módulos.
 2. **Compra:** crea una OC → envía a aprobación → intenta aprobarla tú mismo (mensaje *"El aprobador debe ser distinto del creador"*) → el aprobador ve la notificación y aprueba → registra una recepción parcial y luego la total.

@@ -1,7 +1,7 @@
 # Plan y reporte de pruebas — TechSupply Solutions ERP
 
 **Versión:** 1.0 · **Fecha de ejecución:** 28/11/2026 · **Rama:** `integracion` (incluye los cambios de la auditoría final, aún sin *commit*)
-Relacionado: [Matriz de trazabilidad](../MATRIZ_TRAZABILIDAD.md) · [SRS](../SRS_TechSupply_Solutions.md) · [Manual técnico §6](../MANUAL_TECNICO.md#6-pruebas-y-calidad)
+Relacionado: [Matriz de trazabilidad](../MATRIZ_TRAZABILIDAD.md) · [SRS](../SRS_TechSupply_Solutions.md) · [Manual técnico §10](../MANUAL_TECNICO.md#10-pruebas-e-integración-continua)
 
 ## 1. Objetivo y alcance
 Verificar que los flujos de negocio de los 7 módulos funcionan de extremo a extremo, que las reglas de integridad, seguridad y concurrencia se cumplen y que el sistema atiende la carga objetivo. RR. HH. queda fuera porque no está implementado.

@@ -1,95 +1,56 @@
 # Instalación y uso local
 
-Esta guía levanta PostgreSQL, API y frontend para desarrollo o demostración. No configura un entorno productivo.
+Complemento del [README](../README.md#arrancar-el-proyecto-desde-cero), que tiene el arranque paso a paso en una máquina nueva, incluido el primer administrador. Aquí está el detalle de la configuración y de lo que carga cada script de demostración. La referencia técnica completa está en el [manual técnico](MANUAL_TECNICO.md).
 
-## 1. PostgreSQL
+## 1. Base de datos
 
-Desde la raíz del repositorio, crea un `.env` privado para Compose:
+`deploy/docker-compose.yml` levanta PostgreSQL 17 en el contenedor `techsupply-postgres`, en el puerto 5432, con los datos en el volumen `techsupply_postgres_data`. Toma `POSTGRES_DB`, `POSTGRES_USER` y `POSTGRES_PASSWORD` del `.env` de la raíz, que no se versiona.
 
-```dotenv
-POSTGRES_DB=techsupply_dev
-POSTGRES_USER=techsupply
-POSTGRES_PASSWORD=<elige-una-clave-local>
-```
-
-Inicia la base:
-
-```bash
-docker compose --env-file .env -f deploy/docker-compose.yml up -d
-```
-
-Compose conserva los datos en un volumen llamado `techsupply_postgres_data`. El backend importa de forma opcional ese mismo `.env` (desde `erp-backend/` o la raíz) y usa `POSTGRES_DB`, `POSTGRES_USER` y `POSTGRES_PASSWORD` como valores de conexión; el repositorio no contiene ninguna contraseña por defecto. Para otra base, exporta variables que tienen prioridad:
+El backend lee de forma opcional ese mismo `.env` (desde `erp-backend/` o la raíz). Para usar otra base, exporta variables que tienen prioridad:
 
 ```bash
 export DB_URL=jdbc:postgresql://localhost:5432/techsupply_dev
 export DB_USERNAME=techsupply
-export DB_PASSWORD='<la-misma-clave-local>'
+export DB_PASSWORD='<la-clave-de-esa-base>'
 ```
 
 Flyway aplica las migraciones al iniciar y Hibernate valida el esquema. Conecta solo a una base cuyo esquema y datos estés autorizado a modificar.
 
 ## 2. Cuenta administrativa inicial
 
-El bootstrap está desactivado por defecto. Para crear el primer administrador en una base local vacía, configura:
+La creación del primer administrador está desactivada por defecto. Se activa con cuatro variables al arrancar el backend:
 
-```bash
-export APP_SECURITY_BOOTSTRAP_ADMIN_ENABLED=true
-export APP_SECURITY_BOOTSTRAP_ADMIN_USERNAME=admin-local
-export APP_SECURITY_BOOTSTRAP_ADMIN_EMAIL=admin@example.test
-export APP_SECURITY_BOOTSTRAP_ADMIN_PASSWORD='<clave-local-de-al-menos-12-caracteres>'
-```
+| Variable | Valor |
+|---|---|
+| `APP_SECURITY_BOOTSTRAP_ADMIN_ENABLED` | `true` |
+| `APP_SECURITY_BOOTSTRAP_ADMIN_USERNAME` | Nombre de usuario |
+| `APP_SECURITY_BOOTSTRAP_ADMIN_EMAIL` | Correo |
+| `APP_SECURITY_BOOTSTRAP_ADMIN_PASSWORD` | Contraseña de 12 caracteres a 72 bytes UTF-8 |
 
-La contraseña debe tener al menos 12 caracteres y como máximo 72 bytes UTF-8. Inicia el backend una vez para crear la cuenta y luego desactiva `APP_SECURITY_BOOTSTRAP_ADMIN_ENABLED`. No guardes estas variables en Git ni uses credenciales de ejemplo fuera de tu máquina.
+Si el usuario o el correo ya existen, no cambia nada y solo muestra un aviso. Si la contraseña no cumple la longitud, el backend no arranca. Después de crear la cuenta, arranca sin estas variables. Los comandos exactos para Linux, macOS y Windows están en el README, paso 4.
 
-## 3. Backend
+## 3. Backend y frontend
 
-```bash
-cd erp-backend
-./mvnw spring-boot:run
-```
+| Parte | Comando | Dirección |
+|---|---|---|
+| Backend | `cd erp-backend && ./mvnw spring-boot:run` | `http://localhost:8080/api/v1`; salud en `/actuator/health` |
+| Frontend | `cd frontend && npm ci && npm run dev` | `http://localhost:5173` |
 
-La API queda en `http://localhost:8080/api/v1`; salud: `http://localhost:8080/actuator/health`. Spring Boot usa el puerto 8080 por defecto; puede cambiarse con `SERVER_PORT`.
+El puerto del backend se cambia con `SERVER_PORT`. Vite reenvía `/api` a `http://127.0.0.1:8080`; para otro destino define `BACKEND_PROXY_TARGET`. `VITE_API_URL` fija otra URL base cuando la interfaz se sirve desde otro origen.
 
-Para verificar el backend:
+## 4. Datos de demostración
 
-```bash
-./mvnw verify
-```
-
-Las pruebas de integración usan Testcontainers y requieren Docker.
-
-## 4. Frontend
-
-En otra terminal:
-
-```bash
-cd frontend
-npm ci
-npm run dev
-```
-
-Vite sirve la interfaz y reenvía `/api` al backend en `http://127.0.0.1:8080`. Para usar otro destino, define `BACKEND_PROXY_TARGET`. `VITE_API_URL` permite establecer una URL base distinta cuando el despliegue lo requiera.
-
-Verificaciones disponibles:
-
-```bash
-npm run lint
-npm test
-npm run build
-```
-
-## 5. Datos de demostración
-
-Después de migrar la base e iniciar sesión con un usuario activo que tenga rol `ADMINISTRADOR`, se puede cargar [`database/demo_seed.sql`](../database/demo_seed.sql) en esa base local. El script inserta catálogos y configuración de demostración; no crea operaciones históricas. Para probar el flujo, crea órdenes, recepciones, movimientos, pedidos, facturas y asientos desde la interfaz o la API. El seed está limitado a bases locales/de prueba y requiere el esquema hasta V25.
+Con la base migrada y un usuario activo con rol `ADMINISTRADOR`, se puede cargar [`database/demo_seed.sql`](../database/demo_seed.sql) en esa base local. El script inserta catálogos y configuración de demostración; no crea operaciones históricas. Para probar el flujo, crea órdenes, recepciones, movimientos, pedidos, facturas y asientos desde la interfaz o la API. El seed está limitado a bases locales/de prueba y requiere el esquema hasta V25.
 
 Para tener datos históricos con los que revisar dashboard, reportes y estados financieros, carga después [`database/demo_datos_prueba.sql`](../database/demo_datos_prueba.sql):
 
 ```bash
-psql "postgresql://<usuario>@localhost:5432/<base>" -v ON_ERROR_STOP=1 -f database/demo_seed.sql
-psql "postgresql://<usuario>@localhost:5432/<base>" -v ON_ERROR_STOP=1 -f database/demo_datos_prueba.sql
-# o, con el contenedor de Docker Compose:
-docker exec -i <contenedor-postgres> psql -U <usuario> -d <base> -v ON_ERROR_STOP=1 < database/demo_datos_prueba.sql
+docker cp database/. techsupply-postgres:/tmp/datos/
+docker exec techsupply-postgres psql -U techsupply -d techsupply_dev -v ON_ERROR_STOP=1 -f /tmp/datos/demo_seed.sql
+docker exec techsupply-postgres psql -U techsupply -d techsupply_dev -v ON_ERROR_STOP=1 -f /tmp/datos/demo_datos_prueba.sql
 ```
+
+Si tienes `psql` instalado en tu equipo, también puedes ejecutar `psql "postgresql://techsupply@localhost:5432/techsupply_dev" -v ON_ERROR_STOP=1 -f database/demo_seed.sql`.
 
 Qué agrega (sin tocar usuarios, roles ni permisos existentes):
 
@@ -108,9 +69,12 @@ Los documentos se crean con las mismas reglas que el backend (folios de sus secu
 
 ```bash
 read -rs DEMO_CLAVE && export DEMO_CLAVE   # 12 a 72 caracteres
-docker exec -i -e DEMO_CLAVE <contenedor-postgres> psql -U <usuario> -d <base> -v ON_ERROR_STOP=1 < database/demo_presentacion.sql
+docker exec -e DEMO_CLAVE techsupply-postgres psql -U techsupply -d techsupply_dev -v ON_ERROR_STOP=1 -f /tmp/datos/demo_presentacion.sql
 unset DEMO_CLAVE
+docker exec techsupply-postgres rm -rf /tmp/datos
 ```
+
+El script usa comandos propios de `psql` (`\getenv`, `\if`), por lo que no funciona desde clientes gráficos como pgAdmin o DBeaver.
 
 Agrega los periodos contables que falten del mes en curso y del siguiente; clasificaciones de margen y flujo; seis roles y seis cuentas `*.demo` sin permisos de administración; tres juegos de artículos sin existencias (A y B para ensayar, P para presentar); compras y ventas del mes si no hay ninguna, y capital inicial, cobros, facturas de proveedor y un pago de muestra. Es repetible: no duplica datos. Al repetirlo con `DEMO_CLAVE` solo restablece la contraseña y el bloqueo de esas seis cuentas; sin la variable no crea ni modifica cuentas. Úsalo solo en bases locales o de prueba.
 
